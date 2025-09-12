@@ -17,7 +17,7 @@ SubReader/
 │   ├── test_navigation.py
 │   └── test_config.py
 ├── config/
-│   └── default_config.json
+│   └── config.yaml
 ├── docs/
 │   ├── versions/
 │   ├── status.md
@@ -44,7 +44,7 @@ SubReader/
 - **test_config.py**: Tests for configuration management
 
 ### Configuration (`config/`)
-- **default_config.json**: Default application settings including:
+- **config.yaml**: Default application settings including:
   - Background color (default: black)
   - Text formatting (font, size, color, alignment)
   - Window settings
@@ -64,7 +64,7 @@ SubReader/
 - Consistent naming conventions (snake_case for files, PascalCase for classes)
 
 ### Configuration Management
-- JSON-based configuration files
+- YAML-based configuration files with comments support
 - Environment-specific overrides supported
 - Validation of configuration values on startup
 
