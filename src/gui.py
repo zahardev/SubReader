@@ -12,6 +12,40 @@ except ImportError:
     from config import Config
 
 
+# Modern Dark Color Palette (GitHub Dark inspired)
+class DarkTheme:
+    """Modern dark theme color palette."""
+    
+    # Background colors
+    BACKGROUND_PRIMARY = '#454545'      # Main background
+    BACKGROUND_SECONDARY = '#A9A9A9'    # Panel background
+    BACKGROUND_FIELDS = '#FFFFFF'    # Field background
+    BACKGROUND_BUTTONS = '#585858'     # Button background
+    
+    # Text colors
+    TEXT_PRIMARY = '#305F8F'            # Primary text
+    TEXT_FIELDS = '#393A3B'          # Secondary text
+    TEXT_BUTTONS = '#f0f6fc'          # Secondary text
+    TEXT_SECONDARY = '#8b949e'          # Secondary text
+    TEXT_MUTED = '#6e7681'              # Muted text
+    
+    # Border and accent colors
+    BORDER_PRIMARY = '#717171'          # Primary borders
+    BORDER_SECONDARY = '#AE1A5C'        # Secondary borders
+    ACCENT_PRIMARY = '#238636'          # Primary accent
+    ACCENT_SECONDARY = '#0765C3'        # Secondary accent
+    
+    # Interactive states
+    BUTTON_HOVER = '#7A7A7A'            # Button hover state
+    BUTTON_ACTIVE = '#525252'           # Button active state
+    INPUT_FOCUS = '#0765C3'             # Input focus border
+    
+    # Shadow colors
+    SHADOW_LIGHT = '#B8B8B8'            # Light shadow
+    SHADOW_BUTTONS = '#474646'            # Light shadow
+    SHADOW_DARK = '#474646'             # Dark shadow
+
+
 class SubReaderGUI:
     """Main GUI class for SubReader application."""
     
@@ -24,6 +58,7 @@ class SubReaderGUI:
             
         self.root.title("SubReader")
         self.root.geometry("600x400")
+        self.root.configure(bg=DarkTheme.BACKGROUND_PRIMARY)
         
         # File path variable
         self.file_path_var = tk.StringVar(self.root)
@@ -51,38 +86,104 @@ class SubReaderGUI:
     
     def create_widgets(self):
         """Create and layout GUI widgets."""
-        # Main frame
-        main_frame = ttk.Frame(self.root, padding="10")
-        main_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
-        
-        # Configure grid weights
+        # Configure root grid weights
         self.root.columnconfigure(0, weight=1)
-        self.root.rowconfigure(0, weight=1)
-        main_frame.columnconfigure(1, weight=1)
+        self.root.rowconfigure(1, weight=1)  # Text display area will be in row 1
         
-        # File selection frame
-        file_frame = ttk.LabelFrame(main_frame, text="File Selection", padding="5")
-        file_frame.grid(row=0, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 10))
+        # File selection frame - fixed height, always visible with modern styling
+        file_frame = ttk.LabelFrame(self.root, text="📁 File Selection", padding="10")
+        file_frame.grid(row=0, column=0, sticky=(tk.W, tk.E), pady=(15, 8), padx=(15, 15))
         file_frame.columnconfigure(1, weight=1)
         
+        # Set fixed height for file selection panel (90 pixels for better spacing)
+        file_frame.configure(height=90)
+        
+        # Apply modern styling to the frame
+        self._configure_modern_styles()
+        file_frame.configure(style='Modern.TLabelframe')
+        
         # File path label
-        ttk.Label(file_frame, text="File:").grid(row=0, column=0, sticky=tk.W, padx=(0, 5))
+        file_label = ttk.Label(file_frame, text="📄 File:", style='Modern.TLabel')
+        file_label.grid(row=0, column=0, sticky=tk.W, padx=(0, 8))
         
         # File path entry
-        self.file_path_entry = ttk.Entry(file_frame, textvariable=self.file_path_var, width=50)
-        self.file_path_entry.grid(row=0, column=1, sticky=(tk.W, tk.E), padx=(0, 5))
+        self.file_path_entry = ttk.Entry(file_frame, textvariable=self.file_path_var, 
+                                       width=50, style='Modern.TEntry')
+        self.file_path_entry.grid(row=0, column=1, sticky=(tk.W, tk.E), padx=(0, 8))
         
         # Browse button
-        self.browse_button = ttk.Button(file_frame, text="Browse...", command=self.browse_file)
-        self.browse_button.grid(row=0, column=2, padx=(0, 5))
+        self.browse_button = ttk.Button(file_frame, text="🔍 Browse", 
+                                      command=self.browse_file, style='Modern.TButton')
+        self.browse_button.grid(row=0, column=2, padx=(0, 8))
         
         # Run button
-        self.run_button = ttk.Button(file_frame, text="Run", command=self.run_application)
-        self.run_button.grid(row=0, column=3, padx=(5, 0))
+        self.run_button = ttk.Button(file_frame, text="▶️ Run", 
+                                   command=self.run_application, style='Modern.TButton')
+        self.run_button.grid(row=0, column=3, padx=(0, 8))
         
         # Help button
-        self.help_button = ttk.Button(file_frame, text="Help", command=self.show_help)
-        self.help_button.grid(row=0, column=4, padx=(5, 0))
+        self.help_button = ttk.Button(file_frame, text="❓ Help", 
+                                    command=self.show_help, style='Modern.TButton')
+        self.help_button.grid(row=0, column=4, padx=(0, 0))
+    
+    def _configure_modern_styles(self):
+        """Configure modern styling for GUI components using dark theme."""
+        style = ttk.Style()
+        
+        # Use 'clam' theme which supports border colors
+        style.theme_use('clam')
+        
+        # Configure modern frame styling with dark theme
+        style.configure('Modern.TLabelframe', 
+                       background=DarkTheme.BACKGROUND_SECONDARY,
+                       borderwidth=2,
+                       relief='raised',
+                       bordercolor=DarkTheme.BORDER_PRIMARY,
+                       lightcolor=DarkTheme.SHADOW_LIGHT,
+                       darkcolor=DarkTheme.SHADOW_DARK)
+        style.configure('Modern.TLabelframe.Label',
+                       background=DarkTheme.BACKGROUND_SECONDARY,
+                       foreground=DarkTheme.TEXT_PRIMARY,
+                       font=('Segoe UI', 10, 'bold'))
+        
+        # Configure modern button styling with dark theme
+        style.configure('Modern.TButton',
+                       background=DarkTheme.BACKGROUND_BUTTONS,
+                       foreground=DarkTheme.TEXT_BUTTONS,
+                       borderwidth=1,
+                       relief='raised',
+                       focuscolor='none',
+                       font=('Segoe UI', 9),
+                       padding=(12, 6),
+                       lightcolor=DarkTheme.SHADOW_DARK,
+                       darkcolor=DarkTheme.SHADOW_DARK)
+        style.map('Modern.TButton',
+                 background=[('active', DarkTheme.BUTTON_HOVER), ('pressed', DarkTheme.BUTTON_ACTIVE)],
+                 relief=[('pressed', 'sunken'), ('!pressed', 'raised')],
+                 lightcolor=[('pressed', DarkTheme.BACKGROUND_BUTTONS), ('!pressed', DarkTheme.SHADOW_BUTTONS)],
+                 darkcolor=[('pressed', DarkTheme.BACKGROUND_BUTTONS), ('!pressed', DarkTheme.SHADOW_BUTTONS)])
+        
+        # Configure modern entry styling with dark theme
+        style.configure('Modern.TEntry',
+                       fieldbackground=DarkTheme.BACKGROUND_FIELDS,
+                       foreground=DarkTheme.TEXT_FIELDS,
+                       borderwidth=1,
+                       relief='solid',
+                       bordercolor=DarkTheme.BORDER_PRIMARY,
+                       font=('Segoe UI', 9),
+                       padding=(8, 6))
+        style.map('Modern.TEntry',
+                 bordercolor=[('focus', DarkTheme.INPUT_FOCUS)])
+        
+        # Configure modern label styling with dark theme
+        style.configure('Modern.TLabel',
+                       background=DarkTheme.BACKGROUND_SECONDARY,
+                       foreground=DarkTheme.TEXT_PRIMARY,
+                       font=('Segoe UI', 9))
+        
+        # Configure modern frame styling for text display area
+        style.configure('Modern.TFrame',
+                       background=DarkTheme.BACKGROUND_PRIMARY)
     
     def browse_file(self):
         """Open file dialog to select a text file."""
@@ -141,11 +242,12 @@ class SubReaderGUI:
         
         # Create text display frame
         display_frame = ttk.Frame(self.root)
-        display_frame.grid(row=1, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(10, 0))
+        display_frame.grid(row=1, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(8, 15), padx=(15, 15))
         
-        # Configure grid weights for expansion
-        self.root.rowconfigure(1, weight=1)
-        self.root.columnconfigure(0, weight=1)
+        # Set frame background to match theme
+        display_frame.configure(style='Modern.TFrame')
+        
+        # Configure grid weights for expansion (already done in create_widgets)
         display_frame.rowconfigure(0, weight=1)
         display_frame.columnconfigure(0, weight=1)
         
@@ -166,20 +268,18 @@ class SubReaderGUI:
         height = self.calculate_display_height()
         self.text_display_area.configure(height=height)
         
-        # Apply padding configuration
-        padding = self.config_data['text']['padding']
-        
-        # Grid the text display area with padding
+        # Grid the text display area without padding
         self.text_display_area.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), 
-                                   padx=padding, pady=padding)
+                                   padx=0, pady=0)
     
     def calculate_display_height(self):
         """Calculate display height based on screen size and configuration."""
         # Get screen height
         screen_height = self.root.winfo_screenheight()
         
-        # Calculate available height (screen height - window chrome - file selection area)
-        available_height = screen_height - 150  # Account for window chrome and file selection
+        # Calculate available height (screen height - window chrome - fixed file selection panel)
+        # File selection panel: 90px + padding + window chrome
+        available_height = screen_height - 220  # Account for window chrome (130px) + file panel (90px)
         
         # Calculate height based on text size
         text_size = self.config_data['text']['size']

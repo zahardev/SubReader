@@ -66,6 +66,7 @@ Please use @guidelines.mdc for best practices.
 - [x] [Version 1.1.1] - COMPLETE ✅ | See /docs/versions/1.1.1.md
 - [x] [Version 1.2.0] - COMPLETE ✅ | See /docs/versions/1.2.0.md
 - [x] [Version 1.2.1] - COMPLETE ✅ | See /docs/versions/1.2.1.md
+- [x] [Version 1.2.2] - COMPLETE ✅ | See /docs/versions/1.2.2.md
 
 ---
 
