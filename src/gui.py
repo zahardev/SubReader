@@ -202,6 +202,48 @@ class SubReaderGUI:
         else:
             self.text_display_area.configure(text="")
     
+    def _convert_hotkey_to_tkinter(self, hotkey_string):
+        """
+        Convert hotkey string from config to tkinter key binding format.
+        
+        Args:
+            hotkey_string (str): Hotkey string like "Ctrl+n" or "Ctrl+Shift+n"
+        
+        Returns:
+            str: Tkinter key binding format like "<Control-n>" or "<Control-Shift-N>"
+        """
+        if not hotkey_string:
+            return None
+        
+        # Convert to lowercase for consistency
+        hotkey = hotkey_string.lower()
+        
+        # Build the tkinter binding string
+        modifiers = []
+        key = hotkey
+        
+        # Extract modifiers
+        if 'ctrl+' in hotkey:
+            modifiers.append('Control')
+            key = key.replace('ctrl+', '')
+        
+        if 'shift+' in key:
+            modifiers.append('Shift')
+            key = key.replace('shift+', '')
+            # For Shift combinations, use uppercase key
+            key = key.upper()
+        
+        if 'alt+' in key:
+            modifiers.append('Alt')
+            key = key.replace('alt+', '')
+        
+        # Build the final binding string
+        if modifiers:
+            modifier_str = '-'.join(modifiers)
+            return f'<{modifier_str}-{key}>'
+        else:
+            return f'<{key}>'
+    
     def bind_navigation_hotkeys(self):
         """Bind navigation hotkeys to the root window."""
         if not self.config_data:
@@ -210,13 +252,17 @@ class SubReaderGUI:
         # Get hotkey settings from config
         hotkeys = self.config_manager.get_hotkey_settings(self.config_data)
         
-        # Bind forward navigation (Ctrl+N)
-        forward_key = hotkeys['forward']
-        self.root.bind('<Control-n>', lambda event: self.navigate_forward())
+        # Convert config hotkeys to tkinter format
+        forward_binding = self._convert_hotkey_to_tkinter(hotkeys['forward'])
+        backward_binding = self._convert_hotkey_to_tkinter(hotkeys['backward'])
         
-        # Bind backward navigation (Ctrl+Shift+N)
-        backward_key = hotkeys['backward']
-        self.root.bind('<Control-Shift-N>', lambda event: self.navigate_backward())
+        # Bind forward navigation
+        if forward_binding:
+            self.root.bind(forward_binding, lambda event: self.navigate_forward())
+        
+        # Bind backward navigation
+        if backward_binding:
+            self.root.bind(backward_binding, lambda event: self.navigate_backward())
     
     def navigate_forward(self):
         """Navigate to the next line."""

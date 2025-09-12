@@ -34,6 +34,22 @@ For each bug, document:
 
 **Date**: September 12, 2025
 
+### Hotkey Configuration Not Working (Fixed: September 12, 2025)
+
+**Issue**: Changing hotkey settings in config.yaml had no effect on the application. The hotkeys were hardcoded and ignored the configuration values.
+
+**Root Cause**: The `bind_navigation_hotkeys()` method in `src/gui.py` was reading the config values but not using them. The actual key bindings were hardcoded as `<Control-n>` and `<Control-Shift-N>`, ignoring the config values. Additionally, the hotkey conversion function didn't handle case sensitivity correctly for Shift combinations.
+
+**Resolution**: 
+1. Created `_convert_hotkey_to_tkinter()` method to convert config hotkey strings to tkinter binding format
+2. Updated `bind_navigation_hotkeys()` to use the converted config values instead of hardcoded bindings
+3. Fixed case sensitivity issue: Shift combinations now use uppercase keys (e.g., `<Shift-N>` instead of `<Shift-n>`)
+4. Updated config.yaml to use proper format with Ctrl modifiers
+
+**Prevention**: Always use configuration values instead of hardcoded values. Test hotkey functionality with different config values to ensure they work correctly.
+
+**Date**: September 12, 2025
+
 ---
 
 ## Common Issues to Watch For

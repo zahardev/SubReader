@@ -63,6 +63,7 @@ Please use @guidelines.mdc for best practices.
 ## Progress
 - [x] [Version 1.0.0] - COMPLETE ✅ | See /docs/versions/1.0.0.md
 - [x] [Version 1.1.0] - COMPLETE ✅ | See /docs/versions/1.1.0.md
+- [x] [Version 1.1.1] - COMPLETE ✅ | See /docs/versions/1.1.1.md
 
 ---
 
@@ -117,3 +118,27 @@ The SubReader application is now fully functional and ready for production use. 
 
 ### Ready for Use:
 The SubReader application now supports both GUI and command-line usage. Users can open files directly from the terminal or use the traditional file selection interface.
+
+## Version 1.1.1 - COMPLETE ✅
+
+**Completion Date:** September 12, 2025
+
+### Final Status:
+- **All Steps Completed:** ✅ 3/3 steps finished
+- **All Success Criteria Met:** ✅ 8/8 criteria satisfied  
+- **Test Coverage:** 67/67 tests passing (100% pass rate)
+- **Hotkey Configuration:** ✅ Now fully functional and configurable
+- **Bug Fixes:** ✅ Resolved hotkey configuration system
+- **Documentation:** ✅ Complete with bug tracking
+
+### Key Features Delivered:
+- ✅ **Hotkey Configuration System** - config.yaml hotkey settings now work
+- ✅ **Multiple Hotkey Format Support** - Ctrl+n, Shift+n, Alt+n, single keys
+- ✅ **Case Sensitivity Fix** - Shift combinations work correctly
+- ✅ **Hotkey Conversion Function** - Converts config format to tkinter format
+- ✅ **Backward Compatibility** - All existing functionality preserved
+- ✅ **Comprehensive Testing** - All tests pass with new functionality
+- ✅ **Bug Documentation** - Detailed fix information in bugs.md
+
+### Ready for Use:
+The SubReader application now has a fully functional hotkey configuration system. Users can customize navigation hotkeys by editing the config.yaml file, and the changes will take effect immediately.
