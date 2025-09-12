@@ -106,6 +106,9 @@ class SubReaderGUI:
             # Create text display area
             self.create_text_display()
             
+            # Bind navigation hotkeys
+            self.bind_navigation_hotkeys()
+            
             # Display first line
             self.display_current_line()
             
@@ -184,6 +187,50 @@ class SubReaderGUI:
             self.text_display_area.configure(text=current_text)
         else:
             self.text_display_area.configure(text="")
+    
+    def bind_navigation_hotkeys(self):
+        """Bind navigation hotkeys to the root window."""
+        if not self.config_data:
+            return
+        
+        # Get hotkey settings from config
+        hotkeys = self.config_manager.get_hotkey_settings(self.config_data)
+        
+        # Bind forward navigation (Ctrl+N)
+        forward_key = hotkeys['forward']
+        self.root.bind('<Control-n>', lambda event: self.navigate_forward())
+        
+        # Bind backward navigation (Ctrl+Shift+N)
+        backward_key = hotkeys['backward']
+        self.root.bind('<Control-Shift-N>', lambda event: self.navigate_backward())
+    
+    def navigate_forward(self):
+        """Navigate to the next line."""
+        if not self.loaded_lines:
+            return
+        
+        if not self.is_at_file_end():
+            self.current_line_index += 1
+            self.display_current_line()
+    
+    def navigate_backward(self):
+        """Navigate to the previous line."""
+        if not self.loaded_lines:
+            return
+        
+        if not self.is_at_file_start():
+            self.current_line_index -= 1
+            self.display_current_line()
+    
+    def is_at_file_end(self):
+        """Check if we're at the end of the file."""
+        if not self.loaded_lines:
+            return True
+        return self.current_line_index >= len(self.loaded_lines) - 1
+    
+    def is_at_file_start(self):
+        """Check if we're at the start of the file."""
+        return self.current_line_index <= 0
     
     def run(self):
         """Start the GUI application."""
