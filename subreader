@@ -24,6 +24,9 @@ if not src_dir.exists() or not config_dir.exists():
 # Add src directory to Python path
 sys.path.insert(0, str(src_dir))
 
+# Store the original working directory
+original_cwd = os.getcwd()
+
 # Change to the project directory so config files can be found
 os.chdir(script_dir)
 
@@ -38,7 +41,33 @@ except ImportError as e:
 def main():
     """Launch SubReader application."""
     try:
-        app = SubReaderGUI()
+        # Import main module to use argument parsing
+        from main import parse_arguments, validate_file_path
+        
+        # Parse command-line arguments
+        args = parse_arguments()
+        
+        # Validate file path if provided
+        if args.file_path:
+            # For relative paths, resolve them from the original working directory
+            if not os.path.isabs(args.file_path):
+                # Temporarily change back to original directory for path resolution
+                os.chdir(original_cwd)
+                validated_file_path = validate_file_path(args.file_path)
+                # Change back to project directory
+                os.chdir(script_dir)
+            else:
+                validated_file_path = validate_file_path(args.file_path)
+        else:
+            validated_file_path = None
+        
+        # Create GUI with optional file path
+        app = SubReaderGUI(file_path=validated_file_path)
+        
+        # If file path was provided, load it automatically
+        if validated_file_path:
+            app.run_application()
+        
         app.run()
     except Exception as e:
         print(f"Error launching SubReader: {e}")

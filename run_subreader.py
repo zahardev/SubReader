@@ -13,7 +13,22 @@ from gui import SubReaderGUI
 
 def main():
     """Launch SubReader application."""
-    app = SubReaderGUI()
+    # Import main module to use argument parsing
+    from main import parse_arguments, validate_file_path
+    
+    # Parse command-line arguments
+    args = parse_arguments()
+    
+    # Validate file path if provided
+    validated_file_path = validate_file_path(args.file_path)
+    
+    # Create GUI with optional file path
+    app = SubReaderGUI(file_path=validated_file_path)
+    
+    # If file path was provided, load it automatically
+    if validated_file_path:
+        app.run_application()
+    
     app.run()
 
 if __name__ == "__main__":

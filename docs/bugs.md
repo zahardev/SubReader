@@ -18,7 +18,21 @@ For each bug, document:
 ---
 
 ## Resolved Issues
-*Issues will be documented here as they are discovered and fixed*
+
+### Relative Path Handling Bug (Fixed: September 12, 2025)
+
+**Issue**: The `subreader` command was not handling relative file paths correctly. When running `subreader test.txt` from any directory, it would look for the file relative to the SubReader project directory instead of the current working directory.
+
+**Root Cause**: The `subreader` script was changing the working directory to the project directory (`os.chdir(script_dir)`) before validating file paths, causing relative paths to be resolved from the wrong location.
+
+**Resolution**: 
+1. Store the original working directory before changing to project directory
+2. For relative paths, temporarily change back to original directory during path validation
+3. Change back to project directory after validation
+
+**Prevention**: Always preserve the original working directory when the application needs to change directories for internal operations.
+
+**Date**: September 12, 2025
 
 ---
 

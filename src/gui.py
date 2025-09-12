@@ -15,7 +15,7 @@ except ImportError:
 class SubReaderGUI:
     """Main GUI class for SubReader application."""
     
-    def __init__(self, root=None):
+    def __init__(self, root=None, file_path=None):
         """Initialize the GUI application."""
         if root is None:
             self.root = tk.Tk()
@@ -42,6 +42,12 @@ class SubReaderGUI:
         
         # Create GUI components
         self.create_widgets()
+        
+        # If file_path is provided, load it automatically
+        if file_path:
+            self.file_path_var.set(file_path)
+            # Don't call run_application() here to avoid GUI creation during testing
+            # Instead, we'll handle this in the main() function
     
     def create_widgets(self):
         """Create and layout GUI widgets."""

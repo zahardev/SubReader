@@ -20,5 +20,5 @@ window:
 
 # Navigation hotkeys
 hotkeys:
-  forward: "Ctrl+n"
-  backward: "Ctrl+Shift+n"
+  forward: "n"
+  backward: "Shift+n"

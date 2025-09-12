@@ -156,9 +156,11 @@ class TestSubReaderGUI(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
-             patch('tkinter.messagebox') as mock_messagebox, \
+             patch('gui.messagebox') as mock_messagebox, \
              patch('tkinter.StringVar') as mock_stringvar, \
-             patch('pathlib.Path') as mock_path:
+             patch('pathlib.Path') as mock_path, \
+             patch('gui.Config') as mock_config, \
+             patch('gui.TextHandler') as mock_text_handler:
             
             mock_var = Mock()
             mock_var.get.return_value = str(self.valid_text_file)
@@ -169,18 +171,26 @@ class TestSubReaderGUI(unittest.TestCase):
             mock_path_instance.exists.return_value = True
             mock_path.return_value = mock_path_instance
             
-            gui = SubReaderGUI()
+            # Mock config
+            mock_config_instance = Mock()
+            mock_config_instance.load_config.return_value = {
+                'background': {'color': '#000000'},
+                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center'},
+                'window': {'width': 800, 'height': 600, 'fullscreen': False},
+                'hotkeys': {'forward': 'Ctrl+n', 'backward': 'Ctrl+Shift+n'}
+            }
+            mock_config.return_value = mock_config_instance
             
-            # Mock the text handler
-            with patch('gui.TextHandler') as mock_text_handler:
-                mock_handler_instance = Mock()
-                mock_handler_instance.load_file.return_value = ["Line 1", "Line 2", "Line 3"]
-                mock_text_handler.return_value = mock_handler_instance
-                
-                gui.run_application()
-                
-                # Verify text handler was called
-                mock_handler_instance.load_file.assert_called_once_with(str(self.valid_text_file))
+            # Mock text handler
+            mock_handler_instance = Mock()
+            mock_handler_instance.load_file.return_value = ["Line 1", "Line 2", "Line 3"]
+            mock_text_handler.return_value = mock_handler_instance
+            
+            gui = SubReaderGUI()
+            gui.run_application()
+            
+            # Verify text handler was called
+            mock_handler_instance.load_file.assert_called_once_with(str(self.valid_text_file))
     
     def test_run_button_with_invalid_file(self):
         """Test Run button with invalid file."""
@@ -190,9 +200,11 @@ class TestSubReaderGUI(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
-             patch('tkinter.messagebox') as mock_messagebox, \
+             patch('gui.messagebox') as mock_messagebox, \
              patch('tkinter.StringVar') as mock_stringvar, \
-             patch('pathlib.Path') as mock_path:
+             patch('pathlib.Path') as mock_path, \
+             patch('gui.Config') as mock_config, \
+             patch('gui.TextHandler') as mock_text_handler:
             
             mock_var = Mock()
             mock_var.get.return_value = str(self.invalid_file)
@@ -203,8 +215,24 @@ class TestSubReaderGUI(unittest.TestCase):
             mock_path_instance.exists.return_value = True
             mock_path.return_value = mock_path_instance
             
-            gui = SubReaderGUI()
+            # Mock config
+            mock_config_instance = Mock()
+            mock_config_instance.load_config.return_value = {
+                'background': {'color': '#000000'},
+                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center'},
+                'window': {'width': 800, 'height': 600, 'fullscreen': False},
+                'hotkeys': {'forward': 'Ctrl+n', 'backward': 'Ctrl+Shift+n'}
+            }
+            mock_config.return_value = mock_config_instance
             
+            # Mock text handler to raise ValueError for invalid file
+            mock_handler_instance = Mock()
+            mock_handler_instance.load_file.side_effect = ValueError("File must have .txt extension")
+            mock_text_handler.return_value = mock_handler_instance
+            
+            gui = SubReaderGUI()
+            # Set the mock variable as the file_path_var
+            gui.file_path_var = mock_var
             gui.run_application()
             
             # Verify error message was shown
@@ -220,7 +248,7 @@ class TestSubReaderGUI(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
-             patch('tkinter.messagebox') as mock_messagebox, \
+             patch('gui.messagebox') as mock_messagebox, \
              patch('tkinter.StringVar') as mock_stringvar:
             
             mock_var = Mock()
@@ -228,6 +256,8 @@ class TestSubReaderGUI(unittest.TestCase):
             mock_stringvar.return_value = mock_var
             
             gui = SubReaderGUI()
+            # Set the mock variable as the file_path_var
+            gui.file_path_var = mock_var
             
             # Test the method directly
             gui.run_application()
@@ -245,7 +275,7 @@ class TestSubReaderGUI(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
-             patch('tkinter.messagebox') as mock_messagebox, \
+             patch('gui.messagebox') as mock_messagebox, \
              patch('tkinter.StringVar') as mock_stringvar, \
              patch('pathlib.Path') as mock_path:
             
@@ -259,6 +289,8 @@ class TestSubReaderGUI(unittest.TestCase):
             mock_path.return_value = mock_path_instance
             
             gui = SubReaderGUI()
+            # Set the mock variable as the file_path_var
+            gui.file_path_var = mock_var
             
             gui.run_application()
             
@@ -661,6 +693,125 @@ class TestSubReaderGUI(unittest.TestCase):
                 
                 # Test that navigation updates display
                 self.assertTrue(hasattr(gui, 'display_current_line'))
+
+
+class TestGUIFilePathIntegration(unittest.TestCase):
+    """Test GUI integration with pre-loaded file paths."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        # Create test files
+        self.test_data_dir = Path(__file__).parent / "data"
+        self.test_data_dir.mkdir(exist_ok=True)
+        
+        self.valid_text_file = self.test_data_dir / "test.txt"
+        with open(self.valid_text_file, 'w', encoding='utf-8') as f:
+            f.write("Line 1\nLine 2\nLine 3\n")
+        
+        self.invalid_file = self.test_data_dir / "test.py"
+        with open(self.invalid_file, 'w', encoding='utf-8') as f:
+            f.write("print('hello')\n")
+    
+    def tearDown(self):
+        """Clean up test files."""
+        for file_path in [self.valid_text_file, self.invalid_file]:
+            if file_path.exists():
+                file_path.unlink()
+        
+        if self.test_data_dir.exists() and not any(self.test_data_dir.iterdir()):
+            self.test_data_dir.rmdir()
+    
+    def test_gui_constructor_accepts_file_path_parameter(self):
+        """Test that SubReaderGUI constructor accepts file_path parameter."""
+        with patch('tkinter.Tk'), \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.StringVar'):
+            
+            # This should work - constructor accepts file_path parameter
+            gui = SubReaderGUI(file_path=str(self.valid_text_file))
+            self.assertIsInstance(gui, SubReaderGUI)
+    
+    def test_gui_sets_file_path_when_provided(self):
+        """Test that GUI sets file path when provided in constructor."""
+        with patch('tkinter.Tk'), \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.StringVar') as mock_stringvar:
+            
+            mock_var = Mock()
+            mock_stringvar.return_value = mock_var
+            
+            gui = SubReaderGUI(file_path=str(self.valid_text_file))
+            
+            # Verify file path was set
+            mock_var.set.assert_called_with(str(self.valid_text_file))
+    
+    def test_gui_does_not_auto_load_file_in_constructor(self):
+        """Test that GUI does not automatically load file in constructor."""
+        with patch('tkinter.Tk'), \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.StringVar'), \
+             patch('gui.SubReaderGUI.run_application') as mock_run_app:
+            
+            # GUI should not call run_application in constructor
+            gui = SubReaderGUI(file_path=str(self.valid_text_file))
+            mock_run_app.assert_not_called()
+    
+    def test_gui_works_without_file_path_parameter(self):
+        """Test that GUI works without file_path parameter (backward compatibility)."""
+        with patch('tkinter.Tk'), \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.StringVar'):
+            
+            # This should work - backward compatibility
+            gui = SubReaderGUI()
+            self.assertIsInstance(gui, SubReaderGUI)
+    
+    def test_gui_works_with_none_file_path(self):
+        """Test that GUI works with None file_path parameter."""
+        with patch('tkinter.Tk'), \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.StringVar'):
+            
+            # This should work - None file_path should be handled gracefully
+            gui = SubReaderGUI(file_path=None)
+            self.assertIsInstance(gui, SubReaderGUI)
+    
+    def test_gui_file_selection_interface_remains_available(self):
+        """Test that file selection interface is still available for file switching."""
+        with patch('tkinter.Tk'), \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.StringVar'):
+            
+            gui = SubReaderGUI(file_path=str(self.valid_text_file))
+            
+            # File selection interface should still be available
+            self.assertTrue(hasattr(gui, 'browse_button'))
+            self.assertTrue(hasattr(gui, 'run_button'))
+            self.assertTrue(hasattr(gui, 'file_path_entry'))
 
 
 if __name__ == "__main__":
