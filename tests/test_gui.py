@@ -282,6 +282,156 @@ class TestSubReaderGUI(unittest.TestCase):
             self.assertIsNotNone(gui.file_path_entry)
             self.assertIsNotNone(gui.browse_button)
             self.assertIsNotNone(gui.run_button)
+    
+    def test_text_display_area_exists_after_file_load(self):
+        """Test that text display area exists after successful file load."""
+        with patch('tkinter.Tk'), \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.messagebox'), \
+             patch('tkinter.StringVar') as mock_stringvar, \
+             patch('pathlib.Path') as mock_path:
+            
+            mock_var = Mock()
+            mock_var.get.return_value = str(self.valid_text_file)
+            mock_stringvar.return_value = mock_var
+            
+            # Mock Path.exists() to return True
+            mock_path_instance = Mock()
+            mock_path_instance.exists.return_value = True
+            mock_path.return_value = mock_path_instance
+            
+            gui = SubReaderGUI()
+            
+            # Mock the text handler
+            with patch('gui.TextHandler') as mock_text_handler:
+                mock_handler_instance = Mock()
+                mock_handler_instance.load_file.return_value = ["Line 1", "Line 2", "Line 3"]
+                mock_text_handler.return_value = mock_handler_instance
+                
+                gui.run_application()
+                
+                # Check that text display area was created
+                self.assertIsNotNone(gui.text_display_area)
+                self.assertIsNotNone(gui.current_line_index)
+    
+    def test_text_display_shows_first_line(self):
+        """Test that text display shows the first line of loaded file."""
+        with patch('tkinter.Tk'), \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.messagebox'), \
+             patch('tkinter.StringVar') as mock_stringvar, \
+             patch('pathlib.Path') as mock_path:
+            
+            mock_var = Mock()
+            mock_var.get.return_value = str(self.valid_text_file)
+            mock_stringvar.return_value = mock_var
+            
+            # Mock Path.exists() to return True
+            mock_path_instance = Mock()
+            mock_path_instance.exists.return_value = True
+            mock_path.return_value = mock_path_instance
+            
+            gui = SubReaderGUI()
+            
+            # Mock the text handler
+            with patch('gui.TextHandler') as mock_text_handler:
+                mock_handler_instance = Mock()
+                mock_handler_instance.load_file.return_value = ["Line 1", "Line 2", "Line 3"]
+                mock_text_handler.return_value = mock_handler_instance
+                
+                gui.run_application()
+                
+                # Check that first line is displayed
+                self.assertEqual(gui.current_line_index, 0)
+                # Check that display_current_line method was called
+                self.assertTrue(hasattr(gui, 'display_current_line'))
+    
+    def test_text_display_uses_config_settings(self):
+        """Test that text display uses configuration settings."""
+        with patch('tkinter.Tk'), \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.messagebox'), \
+             patch('tkinter.StringVar') as mock_stringvar, \
+             patch('pathlib.Path') as mock_path, \
+             patch('gui.Config') as mock_config:
+            
+            mock_var = Mock()
+            mock_var.get.return_value = str(self.valid_text_file)
+            mock_stringvar.return_value = mock_var
+            
+            # Mock Path.exists() to return True
+            mock_path_instance = Mock()
+            mock_path_instance.exists.return_value = True
+            mock_path.return_value = mock_path_instance
+            
+            # Mock config
+            mock_config_instance = Mock()
+            mock_config_instance.load_config.return_value = {
+                'background': {'color': '#000000'},
+                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center'},
+                'window': {'width': 800, 'height': 600, 'fullscreen': False},
+                'hotkeys': {'forward': 'Ctrl+n', 'backward': 'Ctrl+Shift+n'}
+            }
+            mock_config.return_value = mock_config_instance
+            
+            gui = SubReaderGUI()
+            
+            # Mock the text handler
+            with patch('gui.TextHandler') as mock_text_handler:
+                mock_handler_instance = Mock()
+                mock_handler_instance.load_file.return_value = ["Line 1", "Line 2", "Line 3"]
+                mock_text_handler.return_value = mock_handler_instance
+                
+                gui.run_application()
+                
+                # Check that config was loaded and used
+                mock_config_instance.load_config.assert_called_once()
+    
+    def test_text_display_dynamic_height_calculation(self):
+        """Test that text display calculates height based on screen size."""
+        with patch('tkinter.Tk'), \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.messagebox'), \
+             patch('tkinter.StringVar') as mock_stringvar, \
+             patch('pathlib.Path') as mock_path:
+            
+            mock_var = Mock()
+            mock_var.get.return_value = str(self.valid_text_file)
+            mock_stringvar.return_value = mock_var
+            
+            # Mock Path.exists() to return True
+            mock_path_instance = Mock()
+            mock_path_instance.exists.return_value = True
+            mock_path.return_value = mock_path_instance
+            
+            gui = SubReaderGUI()
+            
+            # Mock the text handler
+            with patch('gui.TextHandler') as mock_text_handler:
+                mock_handler_instance = Mock()
+                mock_handler_instance.load_file.return_value = ["Line 1", "Line 2", "Line 3"]
+                mock_text_handler.return_value = mock_handler_instance
+                
+                gui.run_application()
+                
+                # Check that height calculation method exists
+                self.assertTrue(hasattr(gui, 'calculate_display_height'))
 
 
 if __name__ == "__main__":

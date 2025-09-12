@@ -5,6 +5,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 from text_handler import TextHandler
+from config import Config
 
 
 class SubReaderGUI:
@@ -25,6 +26,15 @@ class SubReaderGUI:
         
         # Text handler instance
         self.text_handler = TextHandler()
+        
+        # Configuration instance
+        self.config_manager = Config()
+        self.config_data = None
+        
+        # Text display variables
+        self.text_display_area = None
+        self.current_line_index = 0
+        self.loaded_lines = []
         
         # Create GUI components
         self.create_widgets()
@@ -85,13 +95,19 @@ class SubReaderGUI:
             return
         
         try:
+            # Load configuration
+            self.config_data = self.config_manager.load_config()
+            
             # Load and validate file
             lines = self.text_handler.load_file(file_path)
+            self.loaded_lines = lines
+            self.current_line_index = 0
             
-            # If we get here, file is valid
-            # For now, just show success message
-            # In Step 5, we'll implement the text display area
-            messagebox.showinfo("Success", f"File loaded successfully!\nLines: {len(lines)}")
+            # Create text display area
+            self.create_text_display()
+            
+            # Display first line
+            self.display_current_line()
             
         except ValueError as e:
             messagebox.showerror("Error", str(e))
@@ -99,6 +115,75 @@ class SubReaderGUI:
             messagebox.showerror("Error", str(e))
         except Exception as e:
             messagebox.showerror("Error", f"Unexpected error: {str(e)}")
+    
+    def create_text_display(self):
+        """Create the text display area with configuration-based styling."""
+        if self.text_display_area is not None:
+            # Remove existing display area
+            self.text_display_area.destroy()
+        
+        # Create text display frame
+        display_frame = ttk.Frame(self.root)
+        display_frame.grid(row=1, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(10, 0))
+        
+        # Configure grid weights for expansion
+        self.root.rowconfigure(1, weight=1)
+        self.root.columnconfigure(0, weight=1)
+        display_frame.rowconfigure(0, weight=1)
+        display_frame.columnconfigure(0, weight=1)
+        
+        # Create text display label with configuration
+        self.text_display_area = tk.Label(
+            display_frame,
+            text="",
+            font=(self.config_data['text']['font'], self.config_data['text']['size']),
+            fg=self.config_data['text']['color'],
+            bg=self.config_data['background']['color'],
+            anchor='center'
+        )
+        
+        # Configure text alignment
+        if self.config_data['text']['alignment'] == 'center':
+            self.text_display_area.configure(justify='center')
+        elif self.config_data['text']['alignment'] == 'left':
+            self.text_display_area.configure(justify='left')
+        elif self.config_data['text']['alignment'] == 'right':
+            self.text_display_area.configure(justify='right')
+        
+        # Calculate and set display height
+        height = self.calculate_display_height()
+        self.text_display_area.configure(height=height)
+        
+        # Grid the text display area
+        self.text_display_area.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
+    
+    def calculate_display_height(self):
+        """Calculate display height based on screen size and configuration."""
+        # Get screen height
+        screen_height = self.root.winfo_screenheight()
+        
+        # Calculate available height (screen height - window chrome - file selection area)
+        available_height = screen_height - 150  # Account for window chrome and file selection
+        
+        # Calculate height based on text size
+        text_size = self.config_data['text']['size']
+        line_height = text_size + 10  # Add some padding
+        
+        # Calculate number of lines that fit
+        max_lines = max(1, available_height // line_height)
+        
+        return max_lines
+    
+    def display_current_line(self):
+        """Display the current line in the text display area."""
+        if not self.loaded_lines:
+            return
+        
+        if 0 <= self.current_line_index < len(self.loaded_lines):
+            current_text = self.loaded_lines[self.current_line_index]
+            self.text_display_area.configure(text=current_text)
+        else:
+            self.text_display_area.configure(text="")
     
     def run(self):
         """Start the GUI application."""
