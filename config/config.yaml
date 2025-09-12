@@ -1,2 +1,24 @@
 # SubReader Configuration
-# This file will be populated in Step 1.0.0-2
+# Default settings for the text reader application
+
+# Background settings
+background:
+  color: "#000000"  # Default black background
+
+# Text formatting settings
+text:
+  font: "Arial"
+  size: 24
+  color: "#FFFFFF"  # White text
+  alignment: "center"
+
+# Window settings
+window:
+  width: 800
+  height: 600
+  fullscreen: false
+
+# Navigation hotkeys
+hotkeys:
+  forward: "Ctrl+n"
+  backward: "Ctrl+Shift+n"
