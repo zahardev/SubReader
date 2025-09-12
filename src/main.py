@@ -3,6 +3,7 @@ Main entry point for SubReader application.
 """
 import sys
 import argparse
+import signal
 from pathlib import Path
 
 try:
@@ -26,6 +27,9 @@ File Requirements:
   - Only .txt files are supported
   - Files must be UTF-8 encoded
   - Maximum file size: 5MB
+
+Exiting:
+  - Press Ctrl+C to exit gracefully
         """
     )
     
@@ -74,8 +78,17 @@ def validate_file_path(file_path):
     return str(path.resolve())
 
 
+def signal_handler(sig, frame):
+    """Handle Ctrl+C gracefully."""
+    print('\nReceived Ctrl+C, exiting gracefully...')
+    sys.exit(0)
+
+
 def main():
     """Main entry point for the SubReader application."""
+    # Set up signal handler for Ctrl+C
+    signal.signal(signal.SIGINT, signal_handler)
+    
     args = parse_arguments()
     
     # Validate file path if provided

@@ -65,6 +65,7 @@ Please use @guidelines.mdc for best practices.
 - [x] [Version 1.1.0] - COMPLETE ✅ | See /docs/versions/1.1.0.md
 - [x] [Version 1.1.1] - COMPLETE ✅ | See /docs/versions/1.1.1.md
 - [x] [Version 1.2.0] - COMPLETE ✅ | See /docs/versions/1.2.0.md
+- [x] [Version 1.2.1] - COMPLETE ✅ | See /docs/versions/1.2.1.md
 
 ---
 
@@ -168,3 +169,27 @@ The SubReader application now has a fully functional hotkey configuration system
 
 ### Ready for Use:
 The SubReader application now features intelligent word-boundary text wrapping that preserves word integrity while providing configurable width and padding settings. Users can customize text display through the config.yaml file, and the application handles all text lengths and edge cases gracefully.
+
+## Version 1.2.1 - COMPLETE ✅
+
+**Completion Date:** September 12, 2025
+
+### Final Status:
+- **All Steps Completed:** ✅ 4/4 steps finished
+- **All Success Criteria Met:** ✅ 7/7 criteria satisfied  
+- **Test Coverage:** 74/74 tests passing (100% pass rate)
+- **Ctrl+C Signal Handling:** ✅ Implemented and working correctly
+- **Documentation:** ✅ Complete with updated help text
+
+### Key Features Delivered:
+- ✅ **Ctrl+C Signal Handling** - Graceful application termination with SIGINT
+- ✅ **Terminal Compatibility** - Works with both main.py and run_subreader.py entry points
+- ✅ **GUI Integration** - Signal handling compatible with tkinter mainloop
+- ✅ **Graceful Exit Message** - Displays "Received Ctrl+C, exiting gracefully..."
+- ✅ **Window Close Handling** - Proper protocol handling for window close button
+- ✅ **Help Text Updates** - Documentation includes Ctrl+C functionality
+- ✅ **Backward Compatibility** - All existing functionality preserved
+- ✅ **Comprehensive Testing** - Signal handling verified and tested
+
+### Ready for Use:
+The SubReader application now handles Ctrl+C termination gracefully, following standard Linux application behavior. Users can exit the application cleanly using Ctrl+C when running in terminal mode, and the application will display a proper exit message before terminating.

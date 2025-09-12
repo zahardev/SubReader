@@ -332,6 +332,10 @@ NAVIGATION:
 • Ctrl+N: Move to next line
 • Ctrl+Shift+N: Move to previous line
 
+EXITING:
+• Ctrl+C: Exit the application gracefully
+• Close button: Close the application
+
 FILE REQUIREMENTS:
 • Only .txt files are supported
 • Files must be UTF-8 encoded
@@ -347,4 +351,29 @@ For more information, see the documentation in the docs/ folder."""
     
     def run(self):
         """Start the GUI application."""
+        # Set up protocol handler for window closing
+        self.root.protocol("WM_DELETE_WINDOW", self.on_closing)
+        
+        # Set up signal handling for Ctrl+C
+        import signal
+        signal.signal(signal.SIGINT, self.signal_handler)
+        
+        # Use after() to periodically check for signals
+        self.check_signals()
         self.root.mainloop()
+    
+    def signal_handler(self, sig, frame):
+        """Handle Ctrl+C gracefully."""
+        print('\nReceived Ctrl+C, exiting gracefully...')
+        self.root.quit()
+        self.root.destroy()
+    
+    def check_signals(self):
+        """Check for signals periodically."""
+        # This method allows signal handling to work with tkinter
+        self.root.after(100, self.check_signals)
+    
+    def on_closing(self):
+        """Handle window closing gracefully."""
+        self.root.quit()
+        self.root.destroy()
