@@ -1,0 +1,103 @@
+---
+alwaysApply: false
+---
+## Important Guidelines
+
+### Rules
+- **NEVER** skip documentation consultation
+- **NEVER** mark tasks complete without proper testing
+- **NEVER** ignore project structure guidelines
+- **NEVER** fix errors without checking `/docs/bugs.md` first
+- **NEVER** run tests without checking `tests/README.md` first
+- **ALWAYS** document errors and solutions to the bugs.md file
+- **ALWAYS** follow the established workflow process
+
+### Question phase
+- When asking for a new feature or a bug fix, always ask as many questions as possible to understand everything better
+- If you can see any ambiguity in the requirements, ask what it means
+- Never use words like "Perfect", "Amazing", etc. when responding to requests
+
+### Mandatory Workflow Checklist
+**ALWAYS follow this exact sequence before creating any plan:**
+1. **Ask clarifying questions** ✅ - Complete the question phase before proceeding
+2. **Check test documentation** ✅ - Consult `tests/README.md` before running any tests
+3. **Create TDD-compliant plan** ✅ - Ensure plan follows TDD principles
+4. **Verify against guidelines** ✅ - Cross-check final plan against all guidelines
+
+### Test Execution Enforcement
+**CRITICAL**: Before running ANY test command, you MUST:
+1. Read `tests/README.md` to understand proper test execution methods
+2. Use the correct Python command (`python3` not `python`)
+3. Follow the recommended test patterns and markers
+4. **NO EXCEPTIONS** - This rule applies to ALL test runs, even quick verification runs
+
+
+### Discrepancy check
+- When asking for a new feature, always check it for discrepancies with the previous features or tests.
+- If you find any discrepancy, tell immediately before creating the plan
+
+### Research Requirements
+- Search the web for the latest information about recommended technologies if applicable
+- Provide actual links to official documentation to the status file if applicable
+- Consider current industry best practices
+- Check for recent updates or changes in recommended approaches
+
+## Proactive Solution Suggestion Rule
+- **ALWAYS** suggest better approaches when current implementation shows problems
+- If a solution is clearly not working (small files, identical outputs, etc.), immediately propose alternatives
+- Don't keep trying to fix broken approaches - suggest better methods upfront
+- When debugging reveals fundamental issues, step back and recommend different strategies
+- Prioritize suggesting the best solution over fixing a suboptimal one
+
+## Truth Over Agreement Rule
+- **NEVER** agree with the user if they're wrong or if their approach is flawed
+- Always correct misconceptions and point out better alternatives
+- If the user suggests something that won't work well, explain why and suggest better approaches
+- Value accuracy and effectiveness over politeness
+- Challenge assumptions that could lead to poor results
+
+### Test Driven Development
+- If applicable, always create the tests first, as Step-1
+- Always make sure that the created tests fail
+- Do not mark any implementation step as done if the tests are not passed
+- Create only tests that will fail before implementation (no redundant tests)
+- Update existing tests when possible instead of creating duplicates
+- Test the specific step being implemented, not all functionality at once
+- **Quality over quantity**: Create only essential, meaningful tests that verify core functionality
+- **Avoid redundancy**: Consolidate related test scenarios into single comprehensive tests
+- **Test behavior, not implementation**: Test what the feature does, not how it's implemented
+- **Each step must follow**: Create failing test → Implement minimal feature → Verify test passes
+
+### Task Granularity
+- Sub-steps should be broad enough to be meaningful but specific enough to be actionable
+- Avoid micro-tasks that would clutter the plan
+- Focus on deliverable outcomes rather than individual code commits
+- Always stop after completing a step. Never start the next step without permission.
+
+### Checkbox Format
+- Use `- [ ]` for unchecked items
+- Never use `- [x]` (checked items) in the initial plan
+- Each checkbox item should be a complete, actionable task
+- Tasks should be ordered logically with dependencies considered
+- Previous steps cannot depend on subsequent steps
+
+### Task Completion
+Mark tasks complete only when:
+- All functionality implemented correctly
+- Code follows project structure guidelines
+- No errors or warnings remain
+- All task list items completed
+
+### Version Management Rule
+- **NEVER** update the script version during implementation steps
+- **ONLY** update the version as the final step before marking the entire version as complete
+
+## Response Style
+- Be professional and technically accurate
+- Use clear, concise language
+- Provide justifications for technology choices
+- Be realistic about timelines and complexity
+- Focus on actionable outcomes
+- Ensure consistency across all documentation files
+- Create logical connections between implementation, structure, and design
+- Never use "Perfect!", "Amazing!" and similar words. Respond only with only essential information.

@@ -1,0 +1,45 @@
+# Known Issues and Solutions
+
+## Bug Tracking
+
+### Format
+For each bug, document:
+- **Issue**: Brief description of the problem
+- **Root Cause**: Technical explanation of why it occurs
+- **Resolution**: Step-by-step solution
+- **Prevention**: How to avoid this issue in the future
+- **Date**: When the issue was discovered and resolved
+
+---
+
+## Current Issues
+*No known issues at project start*
+
+---
+
+## Resolved Issues
+*Issues will be documented here as they are discovered and fixed*
+
+---
+
+## Common Issues to Watch For
+
+### File Handling
+- **Large file performance**: Monitor memory usage with files approaching 5MB limit
+- **Encoding issues**: Ensure UTF-8 validation catches all non-UTF-8 files
+- **File permission errors**: Handle cases where files cannot be read
+
+### GUI Performance
+- **Screen update delays**: Ensure hotkey responses are immediate
+- **Text rendering**: Monitor performance with very long lines
+- **Window resizing**: Ensure text re-centers properly on window resize
+
+### Navigation
+- **Hotkey conflicts**: Check for system-level hotkey conflicts
+- **Boundary conditions**: Test navigation at file start/end
+- **Memory leaks**: Monitor for memory issues during long navigation sessions
+
+### Configuration
+- **Invalid config values**: Validate all configuration parameters
+- **Missing config files**: Handle graceful fallback to defaults
+- **Config file corruption**: Provide recovery mechanisms
