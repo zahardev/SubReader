@@ -8,7 +8,7 @@ background:
 # Text formatting settings
 text:
   font: "Arial"
-  size: 24
+  size: 40
   color: "#FFFFFF"  # White text
   alignment: "center"
   width: 50         # Maximum width in characters for text wrapping

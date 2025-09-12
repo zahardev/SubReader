@@ -259,7 +259,9 @@ class SubReaderGUI:
             font=(self.config_data['text']['font'], self.config_data['text']['size']),
             fg=self.config_data['text']['color'],
             bg=self.config_data['background']['color'],
-            state='disabled'  # Make read-only
+            state='disabled',  # Make read-only
+            padx=50,  # 50px horizontal padding on both sides
+            pady=0   # No vertical padding (we handle this with margin lines)
         )
         
         # Note: Text widget justify is handled during text insertion, not widget configuration
@@ -304,18 +306,8 @@ class SubReaderGUI:
             # Clear existing content
             self.text_display_area.delete('1.0', tk.END)
             
-            # Insert new text with alignment
-            self.text_display_area.insert('1.0', current_text)
-            
-            # Apply text alignment using tags
-            alignment = self.config_data['text']['alignment']
-            if alignment == 'center':
-                self.text_display_area.tag_configure('center', justify='center')
-                self.text_display_area.tag_add('center', '1.0', tk.END)
-            elif alignment == 'right':
-                self.text_display_area.tag_configure('right', justify='right')
-                self.text_display_area.tag_add('right', '1.0', tk.END)
-            # 'left' is default, no tag needed
+            # Add top margin and insert text
+            self._insert_text_with_margin(current_text)
             
             # Disable text widget to make it read-only
             self.text_display_area.configure(state='disabled')
@@ -328,6 +320,29 @@ class SubReaderGUI:
             
             # Disable text widget to make it read-only
             self.text_display_area.configure(state='disabled')
+    
+    def _insert_text_with_margin(self, text):
+        """Insert text with 100px top margin. Horizontal padding handled by widget padx setting."""
+        # Calculate approximate lines for 100px top margin based on font size
+        font_size = self.config_data['text']['size']
+        # Rough calculation: 100px / (font_size + some spacing)
+        top_margin_lines = max(1, 100 // (font_size + 5))
+        
+        # Add top margin lines before the text
+        text_with_margin = '\n' * top_margin_lines + text
+        
+        # Insert the text with top margin (horizontal padding handled by widget padx)
+        self.text_display_area.insert('1.0', text_with_margin)
+        
+        # Apply text alignment using tags
+        alignment = self.config_data['text']['alignment']
+        if alignment == 'center':
+            self.text_display_area.tag_configure('center', justify='center')
+            self.text_display_area.tag_add('center', '1.0', tk.END)
+        elif alignment == 'right':
+            self.text_display_area.tag_configure('right', justify='right')
+            self.text_display_area.tag_add('right', '1.0', tk.END)
+        # 'left' is default, no tag needed
     
     def _convert_hotkey_to_tkinter(self, hotkey_string):
         """
