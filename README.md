@@ -20,6 +20,8 @@ A Linux GUI text reader application with file selection interface that displays 
 
 ## Installation
 
+### Quick Installation (Recommended)
+
 1. Clone the repository:
 ```bash
 git clone <repository-url>
@@ -31,11 +33,70 @@ cd SubReader
 pip install -r requirements.txt
 ```
 
+3. Make SubReader globally available:
+```bash
+./install.sh
+```
+
+4. Reload your shell or run:
+```bash
+source ~/.bashrc
+```
+
+5. Now you can run SubReader from anywhere with:
+```bash
+subreader
+```
+
+### Alternative Installation Methods
+
+#### Method 1: Manual Installation
+```bash
+# Copy the subreader script to your PATH
+cp subreader ~/bin/
+chmod +x ~/bin/subreader
+
+# Add ~/bin to your PATH if not already there
+echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+#### Method 2: Python Package Installation (Advanced)
+```bash
+# Install in development mode (requires proper Python environment)
+python3 -m pip install -e . --break-system-packages
+```
+
+### Uninstallation
+
+To remove SubReader from your system:
+```bash
+./uninstall.sh
+```
+
 ## Usage
 
-Launch the GUI application:
+Launch the GUI application using one of these methods:
+
+### Method 1: Global command (After installation)
+```bash
+subreader
+```
+
+### Method 2: Direct launcher script
+```bash
+python3 run_subreader.py
+```
+
+### Method 3: Module execution
 ```bash
 python3 -m src.main
+```
+
+### Method 4: From src directory
+```bash
+cd src
+python3 main.py
 ```
 
 ### Application Workflow

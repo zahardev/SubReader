@@ -1,7 +1,7 @@
 """
 Main entry point for SubReader application.
 """
-from gui import SubReaderGUI
+from .gui import SubReaderGUI
 
 
 def main():

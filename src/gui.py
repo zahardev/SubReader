@@ -4,8 +4,12 @@ GUI components for SubReader using tkinter.
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
-from text_handler import TextHandler
-from config import Config
+try:
+    from .text_handler import TextHandler
+    from .config import Config
+except ImportError:
+    from text_handler import TextHandler
+    from config import Config
 
 
 class SubReaderGUI:
@@ -68,7 +72,11 @@ class SubReaderGUI:
         
         # Run button
         self.run_button = ttk.Button(file_frame, text="Run", command=self.run_application)
-        self.run_button.grid(row=0, column=3)
+        self.run_button.grid(row=0, column=3, padx=(5, 0))
+        
+        # Help button
+        self.help_button = ttk.Button(file_frame, text="Help", command=self.show_help)
+        self.help_button.grid(row=0, column=4, padx=(5, 0))
     
     def browse_file(self):
         """Open file dialog to select a text file."""
@@ -231,6 +239,32 @@ class SubReaderGUI:
     def is_at_file_start(self):
         """Check if we're at the start of the file."""
         return self.current_line_index <= 0
+    
+    def show_help(self):
+        """Show help dialog with usage instructions."""
+        help_text = """SubReader - Text File Reader
+
+USAGE:
+1. Click 'Browse...' to select a .txt file
+2. Click 'Run' to load and display the file
+3. Use navigation hotkeys to read through the text
+
+NAVIGATION:
+• Ctrl+N: Move to next line
+• Ctrl+Shift+N: Move to previous line
+
+FILE REQUIREMENTS:
+• Only .txt files are supported
+• Files must be UTF-8 encoded
+• Maximum file size: 5MB
+
+CONFIGURATION:
+• Settings can be modified in config/config.yaml
+• Includes background color, text formatting, and hotkeys
+
+For more information, see the documentation in the docs/ folder."""
+        
+        messagebox.showinfo("SubReader Help", help_text)
     
     def run(self):
         """Start the GUI application."""

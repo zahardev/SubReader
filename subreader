@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""
+SubReader - Global command line entry point.
+"""
+import sys
+import os
+from pathlib import Path
+
+# Find the SubReader installation directory
+# This script should be in the project root
+script_dir = Path(__file__).resolve().parent
+
+# Verify we're in the right directory
+src_dir = script_dir / "src"
+config_dir = script_dir / "config"
+
+if not src_dir.exists() or not config_dir.exists():
+    print("Error: SubReader installation not found. Please run this from the SubReader directory.")
+    print(f"Current directory: {script_dir}")
+    print(f"Looking for src: {src_dir}")
+    print(f"Looking for config: {config_dir}")
+    sys.exit(1)
+
+# Add src directory to Python path
+sys.path.insert(0, str(src_dir))
+
+# Change to the project directory so config files can be found
+os.chdir(script_dir)
+
+# Import and run the application
+try:
+    from gui import SubReaderGUI
+except ImportError as e:
+    print(f"Error importing SubReader: {e}")
+    print(f"Python path: {sys.path}")
+    sys.exit(1)
+
+def main():
+    """Launch SubReader application."""
+    try:
+        app = SubReaderGUI()
+        app.run()
+    except Exception as e:
+        print(f"Error launching SubReader: {e}")
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
