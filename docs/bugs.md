@@ -25,14 +25,18 @@ For each bug, document:
 ## Common Issues to Watch For
 
 ### File Handling
+- **File selection validation**: Ensure file dialog only shows .txt files
 - **Large file performance**: Monitor memory usage with files approaching 5MB limit
 - **Encoding issues**: Ensure UTF-8 validation catches all non-UTF-8 files
 - **File permission errors**: Handle cases where files cannot be read
+- **File path display**: Verify file path is correctly shown in entry field
 
 ### GUI Performance
+- **File dialog responsiveness**: Ensure file selection dialog opens quickly
 - **Screen update delays**: Ensure hotkey responses are immediate
 - **Text rendering**: Monitor performance with very long lines
 - **Window resizing**: Ensure text re-centers properly on window resize
+- **Component layout**: Verify proper spacing and alignment of GUI elements
 
 ### Navigation
 - **Hotkey conflicts**: Check for system-level hotkey conflicts

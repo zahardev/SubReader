@@ -1,31 +1,34 @@
 # SubReader
 
 ## Project Overview
-A Linux GUI text reader application that displays text files line by line with configurable background and text styling. Users can navigate through the text using hotkeys with immediate screen updates.
+A Linux GUI text reader application with file selection interface that displays text files line by line with configurable background and text styling. Users can browse and select text files via a file dialog, then navigate through the text using hotkeys with immediate screen updates.
 
 ### Requirements
-- Display one line of text at a time from .txt files
-- Configurable solid color background (default: black)
-- Configurable text formatting (font, size, color, alignment)
-- Dynamic line height adjustment based on screen size
-- Navigation with Ctrl+N (forward) and Ctrl+Shift+N (backward)
-- Support for files up to 5MB
-- UTF-8 encoding only
-- Linux platform only
+- **File Selection Interface**: Browse button with file dialog to select .txt files
+- **File Validation**: Validate file type, size, and encoding before display
+- **Text Display**: Display one line of text at a time from .txt files
+- **Configurable Appearance**: Solid color background (default: black) and text formatting
+- **Dynamic Layout**: Line height adjustment based on screen size
+- **Navigation**: Hotkey-based line-by-line navigation (Ctrl+N forward, Ctrl+Shift+N backward)
+- **File Limits**: Support for files up to 5MB with UTF-8 encoding only
+- **Platform**: Linux platform only
 
 ## Main Features
+- **File Selection GUI**: Visual file browser with validation
 - **Text Display**: Single line display with dynamic screen adaptation
 - **Navigation**: Hotkey-based line-by-line navigation
-- **Configuration**: Customizable appearance settings
-- **File Handling**: Plain text file support with size limits
+- **Configuration**: Customizable appearance settings via YAML config
+- **File Handling**: Plain text file support with comprehensive validation
 
 ### Usage examples
 ```bash
-# Launch SubReader with a text file
-python3 subreader.py /path/to/file.txt
+# Launch SubReader GUI application
+python3 -m src.main
 
-# Launch with custom config
-python3 subreader.py /path/to/file.txt --config custom_config.json
+# The application will open with:
+# 1. File selection interface (Browse button + file dialog)
+# 2. Run button to validate and display text
+# 3. Text display area with navigation controls
 ```
 
 ### Documentation

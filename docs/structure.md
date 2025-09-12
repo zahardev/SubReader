@@ -31,15 +31,16 @@ SubReader/
 ## Detailed Structure
 
 ### Source Code (`src/`)
-- **main.py**: Application entry point and command-line interface
+- **main.py**: Application entry point and GUI application startup
 - **config.py**: Configuration management and validation
 - **text_handler.py**: File reading, parsing, and text processing
-- **gui.py**: Tkinter GUI components and display logic
+- **gui.py**: Tkinter GUI components with file selection interface and display logic
 - **navigation.py**: Hotkey handling and line navigation logic
 
 ### Tests (`tests/`)
+- **test_structure.py**: Tests for project structure and basic imports
 - **test_text_handler.py**: Tests for file operations and text processing
-- **test_gui.py**: Tests for GUI components and display functionality
+- **test_gui.py**: Tests for GUI components, file selection interface, and display functionality
 - **test_navigation.py**: Tests for navigation logic and hotkey handling
 - **test_config.py**: Tests for configuration management
 
@@ -69,9 +70,10 @@ SubReader/
 - Validation of configuration values on startup
 
 ### Error Handling
-- Centralized error handling in main.py
+- Centralized error handling in GUI components
 - Specific error types for different failure modes
-- User-friendly error messages
+- User-friendly error messages via messagebox dialogs
+- File validation with clear error feedback
 
 ### Testing Strategy
 - Unit tests for each module
