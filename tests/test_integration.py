@@ -59,6 +59,7 @@ class TestSubReaderIntegration(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
+             patch('tkinter.Text'), \
              patch('tkinter.messagebox'), \
              patch('tkinter.StringVar') as mock_stringvar, \
              patch('pathlib.Path') as mock_path, \
@@ -77,7 +78,7 @@ class TestSubReaderIntegration(unittest.TestCase):
             mock_config_instance = Mock()
             mock_config_instance.load_config.return_value = {
                 'background': {'color': '#000000'},
-                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center'},
+                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center', 'width': 50, 'padding': 10},
                 'window': {'width': 800, 'height': 600, 'fullscreen': False},
                 'hotkeys': {'forward': 'Ctrl+n', 'backward': 'Ctrl+Shift+n'}
             }
@@ -114,6 +115,7 @@ class TestSubReaderIntegration(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
+             patch('tkinter.Text'), \
              patch('tkinter.messagebox'), \
              patch('tkinter.StringVar') as mock_stringvar, \
              patch('pathlib.Path') as mock_path, \
@@ -132,7 +134,7 @@ class TestSubReaderIntegration(unittest.TestCase):
             mock_config_instance = Mock()
             mock_config_instance.load_config.return_value = {
                 'background': {'color': '#000000'},
-                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center'},
+                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center', 'width': 50, 'padding': 10},
                 'window': {'width': 800, 'height': 600, 'fullscreen': False},
                 'hotkeys': {'forward': 'Ctrl+n', 'backward': 'Ctrl+Shift+n'}
             }
@@ -168,6 +170,7 @@ class TestSubReaderIntegration(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
+             patch('tkinter.Text'), \
              patch('tkinter.messagebox'), \
              patch('tkinter.StringVar') as mock_stringvar, \
              patch('pathlib.Path') as mock_path, \
@@ -186,7 +189,7 @@ class TestSubReaderIntegration(unittest.TestCase):
             mock_config_instance = Mock()
             mock_config_instance.load_config.return_value = {
                 'background': {'color': '#000000'},
-                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center'},
+                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center', 'width': 50, 'padding': 10},
                 'window': {'width': 800, 'height': 600, 'fullscreen': False},
                 'hotkeys': {'forward': 'Ctrl+n', 'backward': 'Ctrl+Shift+n'}
             }
@@ -222,6 +225,7 @@ class TestSubReaderIntegration(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
+             patch('tkinter.Text'), \
              patch('tkinter.messagebox'), \
              patch('tkinter.StringVar') as mock_stringvar, \
              patch('pathlib.Path') as mock_path, \
@@ -240,7 +244,7 @@ class TestSubReaderIntegration(unittest.TestCase):
             mock_config_instance = Mock()
             mock_config_instance.load_config.return_value = {
                 'background': {'color': '#000000'},
-                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center'},
+                'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center', 'width': 50, 'padding': 10},
                 'window': {'width': 800, 'height': 600, 'fullscreen': False},
                 'hotkeys': {'forward': 'Ctrl+n', 'backward': 'Ctrl+Shift+n'}
             }
@@ -303,6 +307,7 @@ class TestSubReaderIntegration(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
+             patch('tkinter.Text'), \
              patch('tkinter.messagebox'), \
              patch('tkinter.StringVar') as mock_stringvar, \
              patch('pathlib.Path') as mock_path, \
@@ -321,7 +326,7 @@ class TestSubReaderIntegration(unittest.TestCase):
             mock_config_instance = Mock()
             test_config = {
                 'background': {'color': '#FF0000'},  # Red background
-                'text': {'font': 'Courier', 'size': 32, 'color': '#00FF00', 'alignment': 'left'},  # Different settings
+                'text': {'font': 'Courier', 'size': 32, 'color': '#00FF00', 'alignment': 'left', 'width': 60, 'padding': 15},  # Different settings
                 'window': {'width': 1024, 'height': 768, 'fullscreen': True},
                 'hotkeys': {'forward': 'Ctrl+Right', 'backward': 'Ctrl+Left'}  # Different hotkeys
             }

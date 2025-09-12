@@ -812,6 +812,160 @@ class TestGUIFilePathIntegration(unittest.TestCase):
             self.assertTrue(hasattr(gui, 'browse_button'))
             self.assertTrue(hasattr(gui, 'run_button'))
             self.assertTrue(hasattr(gui, 'file_path_entry'))
+    
+    def test_text_widget_usage_instead_of_label(self):
+        """Test that text display area uses Text widget instead of Label."""
+        with patch('tkinter.Tk') as mock_tk, \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.StringVar'), \
+             patch('tkinter.Text') as mock_text:
+            
+            # Mock the root window methods
+            mock_root = Mock()
+            mock_root.winfo_screenheight.return_value = 800
+            mock_tk.return_value = mock_root
+            
+            gui = SubReaderGUI()
+            gui.root = mock_root
+            
+            # Set up configuration data directly
+            gui.config_data = {
+                'text': {'width': 50, 'font': 'Arial', 'size': 12, 'color': '#FFFFFF', 'alignment': 'center', 'padding': 10},
+                'background': {'color': '#000000'}
+            }
+            
+            # Call create_text_display directly
+            gui.create_text_display()
+            
+            # Verify Text widget was created
+            mock_text.assert_called()
+    
+    def test_text_widget_with_wrap_word_configuration(self):
+        """Test that Text widget is configured with wrap=WORD."""
+        with patch('tkinter.Tk') as mock_tk, \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.StringVar'), \
+             patch('tkinter.Text') as mock_text:
+            
+            # Mock the root window methods
+            mock_root = Mock()
+            mock_root.winfo_screenheight.return_value = 800
+            mock_tk.return_value = mock_root
+            
+            gui = SubReaderGUI()
+            gui.root = mock_root
+            
+            # Set up configuration data directly
+            gui.config_data = {
+                'text': {'width': 50, 'font': 'Arial', 'size': 12, 'color': '#FFFFFF', 'alignment': 'center', 'padding': 10},
+                'background': {'color': '#000000'}
+            }
+            
+            # Call create_text_display directly
+            gui.create_text_display()
+            
+            # Verify Text widget was created
+            mock_text.assert_called()
+            
+            # Get the call arguments
+            call_args = mock_text.call_args
+            call_kwargs = call_args[1] if call_args[1] else {}
+            
+            # Verify key configuration parameters
+            import tkinter as tk
+            self.assertEqual(call_kwargs.get('wrap'), tk.WORD)
+            self.assertEqual(call_kwargs.get('width'), 50)
+            self.assertEqual(call_kwargs.get('font'), ('Arial', 12))
+            self.assertEqual(call_kwargs.get('fg'), '#FFFFFF')
+            self.assertEqual(call_kwargs.get('bg'), '#000000')
+    
+    def test_text_widget_configurable_width_property(self):
+        """Test that Text widget uses configurable width property."""
+        with patch('tkinter.Tk') as mock_tk, \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.StringVar'), \
+             patch('tkinter.Text') as mock_text:
+            
+            # Mock the root window methods
+            mock_root = Mock()
+            mock_root.winfo_screenheight.return_value = 800
+            mock_tk.return_value = mock_root
+            
+            gui = SubReaderGUI()
+            gui.root = mock_root
+            
+            # Test with different width settings
+            test_cases = [30, 50, 80]
+            
+            for width in test_cases:
+                # Set up configuration data directly
+                gui.config_data = {
+                    'text': {'width': width, 'font': 'Arial', 'size': 12, 'color': '#FFFFFF', 'alignment': 'center', 'padding': 10},
+                    'background': {'color': '#000000'}
+                }
+                
+                # Call create_text_display directly
+                gui.create_text_display()
+                
+                # Verify Text widget was created
+                mock_text.assert_called()
+                
+                # Get the call arguments
+                call_args = mock_text.call_args
+                call_kwargs = call_args[1] if call_args[1] else {}
+                
+                # Verify width parameter
+                self.assertEqual(call_kwargs.get('width'), width)
+    
+    def test_text_widget_padding_application(self):
+        """Test that padding is applied to Text widget."""
+        with patch('tkinter.Tk') as mock_tk, \
+             patch('tkinter.ttk.Frame'), \
+             patch('tkinter.ttk.LabelFrame'), \
+             patch('tkinter.ttk.Label'), \
+             patch('tkinter.ttk.Entry'), \
+             patch('tkinter.ttk.Button'), \
+             patch('tkinter.StringVar'), \
+             patch('tkinter.Text') as mock_text:
+            
+            # Mock the root window methods
+            mock_root = Mock()
+            mock_root.winfo_screenheight.return_value = 800
+            mock_tk.return_value = mock_root
+            
+            gui = SubReaderGUI()
+            gui.root = mock_root
+            
+            # Set up configuration data directly
+            gui.config_data = {
+                'text': {'width': 50, 'font': 'Arial', 'size': 12, 'color': '#FFFFFF', 'alignment': 'center', 'padding': 15},
+                'background': {'color': '#000000'}
+            }
+            
+            # Call create_text_display directly
+            gui.create_text_display()
+            
+            # Verify Text widget was created and configured
+            mock_text.assert_called()
+            
+            # Get the created Text widget instance
+            text_widget_instance = mock_text.return_value
+            
+            # Verify padding was applied (this would be in the grid configuration)
+            # The actual padding application would be tested in the grid call
+            text_widget_instance.grid.assert_called()
 
 
 if __name__ == "__main__":

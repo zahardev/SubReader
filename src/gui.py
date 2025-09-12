@@ -149,30 +149,29 @@ class SubReaderGUI:
         display_frame.rowconfigure(0, weight=1)
         display_frame.columnconfigure(0, weight=1)
         
-        # Create text display label with configuration
-        self.text_display_area = tk.Label(
+        # Create text display widget with configuration
+        self.text_display_area = tk.Text(
             display_frame,
-            text="",
+            wrap=tk.WORD,  # Word-boundary wrapping
+            width=self.config_data['text']['width'],  # Configurable width in characters
             font=(self.config_data['text']['font'], self.config_data['text']['size']),
             fg=self.config_data['text']['color'],
             bg=self.config_data['background']['color'],
-            anchor='center'
+            state='disabled'  # Make read-only
         )
         
-        # Configure text alignment
-        if self.config_data['text']['alignment'] == 'center':
-            self.text_display_area.configure(justify='center')
-        elif self.config_data['text']['alignment'] == 'left':
-            self.text_display_area.configure(justify='left')
-        elif self.config_data['text']['alignment'] == 'right':
-            self.text_display_area.configure(justify='right')
+        # Note: Text widget justify is handled during text insertion, not widget configuration
         
         # Calculate and set display height
         height = self.calculate_display_height()
         self.text_display_area.configure(height=height)
         
-        # Grid the text display area
-        self.text_display_area.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
+        # Apply padding configuration
+        padding = self.config_data['text']['padding']
+        
+        # Grid the text display area with padding
+        self.text_display_area.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), 
+                                   padx=padding, pady=padding)
     
     def calculate_display_height(self):
         """Calculate display height based on screen size and configuration."""
@@ -198,9 +197,37 @@ class SubReaderGUI:
         
         if 0 <= self.current_line_index < len(self.loaded_lines):
             current_text = self.loaded_lines[self.current_line_index]
-            self.text_display_area.configure(text=current_text)
+            
+            # Enable text widget for editing
+            self.text_display_area.configure(state='normal')
+            
+            # Clear existing content
+            self.text_display_area.delete('1.0', tk.END)
+            
+            # Insert new text with alignment
+            self.text_display_area.insert('1.0', current_text)
+            
+            # Apply text alignment using tags
+            alignment = self.config_data['text']['alignment']
+            if alignment == 'center':
+                self.text_display_area.tag_configure('center', justify='center')
+                self.text_display_area.tag_add('center', '1.0', tk.END)
+            elif alignment == 'right':
+                self.text_display_area.tag_configure('right', justify='right')
+                self.text_display_area.tag_add('right', '1.0', tk.END)
+            # 'left' is default, no tag needed
+            
+            # Disable text widget to make it read-only
+            self.text_display_area.configure(state='disabled')
         else:
-            self.text_display_area.configure(text="")
+            # Enable text widget for editing
+            self.text_display_area.configure(state='normal')
+            
+            # Clear existing content
+            self.text_display_area.delete('1.0', tk.END)
+            
+            # Disable text widget to make it read-only
+            self.text_display_area.configure(state='disabled')
     
     def _convert_hotkey_to_tkinter(self, hotkey_string):
         """

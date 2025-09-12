@@ -29,7 +29,9 @@ class TestConfig(unittest.TestCase):
                 'font': 'Arial',
                 'size': 24,
                 'color': '#FFFFFF',
-                'alignment': 'center'
+                'alignment': 'center',
+                'width': 50,
+                'padding': 10
             },
             'window': {
                 'width': 800,
@@ -143,6 +145,48 @@ class TestConfig(unittest.TestCase):
         finally:
             # Clean up temporary file
             os.unlink(temp_config_path)
+    
+    def test_get_text_width(self):
+        """Test getting text width from configuration."""
+        config = Config()
+        width = config.get_text_width(self.test_config_data)
+        self.assertEqual(width, 50)
+    
+    def test_get_text_padding(self):
+        """Test getting text padding from configuration."""
+        config = Config()
+        padding = config.get_text_padding(self.test_config_data)
+        self.assertEqual(padding, 10)
+    
+    def test_config_validation_with_width_padding(self):
+        """Test that configuration validation includes width and padding."""
+        config = Config()
+        
+        # Test valid config with width and padding
+        valid_config = {
+            'background': {'color': '#000000'},
+            'text': {
+                'font': 'Arial',
+                'size': 24,
+                'color': '#FFFFFF',
+                'alignment': 'center',
+                'width': 50,
+                'padding': 10
+            },
+            'window': {'width': 800, 'height': 600, 'fullscreen': False},
+            'hotkeys': {'forward': 'n', 'backward': 'Shift+n'}
+        }
+        self.assertTrue(config.validate_config(valid_config))
+        
+        # Test invalid config missing width
+        invalid_config = valid_config.copy()
+        del invalid_config['text']['width']
+        self.assertFalse(config.validate_config(invalid_config))
+        
+        # Test invalid config missing padding
+        invalid_config = valid_config.copy()
+        del invalid_config['text']['padding']
+        self.assertFalse(config.validate_config(invalid_config))
 
 
 if __name__ == "__main__":

@@ -11,6 +11,8 @@ text:
   size: 24
   color: "#FFFFFF"  # White text
   alignment: "center"
+  width: 50         # Maximum width in characters for text wrapping
+  padding: 10       # Padding in pixels around text
 
 # Window settings
 window:

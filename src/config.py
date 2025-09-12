@@ -64,7 +64,7 @@ class Config:
             return False
         
         # Validate text section
-        text_required = ['font', 'size', 'color', 'alignment']
+        text_required = ['font', 'size', 'color', 'alignment', 'width', 'padding']
         for field in text_required:
             if field not in config_data['text']:
                 return False
@@ -118,3 +118,27 @@ class Config:
             dict: Hotkey settings
         """
         return config_data['hotkeys']
+    
+    def get_text_width(self, config_data):
+        """
+        Get text width setting from configuration.
+        
+        Args:
+            config_data (dict): Configuration data
+        
+        Returns:
+            int: Text width in pixels
+        """
+        return config_data['text']['width']
+    
+    def get_text_padding(self, config_data):
+        """
+        Get text padding setting from configuration.
+        
+        Args:
+            config_data (dict): Configuration data
+        
+        Returns:
+            int: Text padding in pixels
+        """
+        return config_data['text']['padding']
