@@ -68,7 +68,12 @@ class SubReaderGUI:
         
         # Configuration instance
         self.config_manager = Config()
-        self.config_data = None
+        
+        # Load configuration early for layout settings
+        self.config_data = self.config_manager.load_config()
+        
+        # Load application icon
+        self.load_application_icon()
         
         # Text display variables
         self.text_display_area = None
@@ -84,15 +89,54 @@ class SubReaderGUI:
             # Don't call run_application() here to avoid GUI creation during testing
             # Instead, we'll handle this in the main() function
     
+    def load_application_icon(self):
+        """Load application icon using configuration settings."""
+        try:
+            # Get icon settings from already loaded configuration
+            icon_settings = self.config_manager.get_icon_settings(self.config_data)
+            
+            # Get project root directory
+            project_root = Path(__file__).parent.parent
+            
+            # Try primary icon from config
+            primary_icon = icon_settings.get('primary', 'favicon_48x48.png')
+            primary_path = project_root / "assets" / primary_icon
+            if primary_path.exists():
+                # Load PNG image for iconphoto
+                icon_image = tk.PhotoImage(file=str(primary_path))
+                self.root.iconphoto(True, icon_image)
+                # Store reference to prevent garbage collection
+                self._icon_image = icon_image
+                return
+            
+            # Try fallback icon from config
+            fallback_icon = icon_settings.get('fallback', 'favicon6.png')
+            fallback_path = project_root / "assets" / fallback_icon
+            if fallback_path.exists():
+                icon_image = tk.PhotoImage(file=str(fallback_path))
+                self.root.iconphoto(True, icon_image)
+                self._icon_image = icon_image
+                return
+                
+        except Exception as e:
+            # Silently continue without icon if loading fails
+            # This ensures the application works even if icon files are missing
+            pass
+    
     def create_widgets(self):
         """Create and layout GUI widgets."""
         # Configure root grid weights
         self.root.columnconfigure(0, weight=1)
         self.root.rowconfigure(1, weight=1)  # Text display area will be in row 1
         
+        # Get layout settings for padding
+        layout_settings = self.config_manager.get_layout_settings(self.config_data)
+        file_frame_padding = layout_settings['file_frame_padding']
+        grid_padding = layout_settings['grid_padding']
+        
         # File selection frame - fixed height, always visible with modern styling
-        file_frame = ttk.LabelFrame(self.root, text="📁 File Selection", padding="10")
-        file_frame.grid(row=0, column=0, sticky=(tk.W, tk.E), pady=(15, 8), padx=(15, 15))
+        file_frame = ttk.LabelFrame(self.root, text="📁 File Selection", padding=str(file_frame_padding))
+        file_frame.grid(row=0, column=0, sticky=(tk.W, tk.E), pady=(grid_padding, 8), padx=(grid_padding, grid_padding))
         file_frame.columnconfigure(1, weight=1)
         
         # Set fixed height for file selection panel (90 pixels for better spacing)
@@ -210,9 +254,6 @@ class SubReaderGUI:
             return
         
         try:
-            # Load configuration
-            self.config_data = self.config_manager.load_config()
-            
             # Load and validate file
             lines = self.text_handler.load_file(file_path)
             self.loaded_lines = lines
@@ -240,9 +281,13 @@ class SubReaderGUI:
             # Remove existing display area
             self.text_display_area.destroy()
         
+        # Get layout settings for padding
+        layout_settings = self.config_manager.get_layout_settings(self.config_data)
+        grid_padding = layout_settings['grid_padding']
+        
         # Create text display frame
         display_frame = ttk.Frame(self.root)
-        display_frame.grid(row=1, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(8, 15), padx=(15, 15))
+        display_frame.grid(row=1, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(8, grid_padding), padx=(grid_padding, grid_padding))
         
         # Set frame background to match theme
         display_frame.configure(style='Modern.TFrame')
@@ -250,6 +295,10 @@ class SubReaderGUI:
         # Configure grid weights for expansion (already done in create_widgets)
         display_frame.rowconfigure(0, weight=1)
         display_frame.columnconfigure(0, weight=1)
+        
+        # Get layout settings for padding
+        layout_settings = self.config_manager.get_layout_settings(self.config_data)
+        horizontal_padding = layout_settings['horizontal_padding']
         
         # Create text display widget with configuration
         self.text_display_area = tk.Text(
@@ -260,7 +309,7 @@ class SubReaderGUI:
             fg=self.config_data['text']['color'],
             bg=self.config_data['background']['color'],
             state='disabled',  # Make read-only
-            padx=50,  # 50px horizontal padding on both sides
+            padx=horizontal_padding,  # Configurable horizontal padding
             pady=0   # No vertical padding (we handle this with margin lines)
         )
         
@@ -322,11 +371,15 @@ class SubReaderGUI:
             self.text_display_area.configure(state='disabled')
     
     def _insert_text_with_margin(self, text):
-        """Insert text with 100px top margin. Horizontal padding handled by widget padx setting."""
-        # Calculate approximate lines for 100px top margin based on font size
+        """Insert text with configurable top margin. Horizontal padding handled by widget padx setting."""
+        # Get layout settings from configuration
+        layout_settings = self.config_manager.get_layout_settings(self.config_data)
+        top_margin_pixels = layout_settings['top_margin']
+        
+        # Calculate approximate lines for top margin based on font size
         font_size = self.config_data['text']['size']
-        # Rough calculation: 100px / (font_size + some spacing)
-        top_margin_lines = max(1, 100 // (font_size + 5))
+        # Rough calculation: top_margin_pixels / (font_size + some spacing)
+        top_margin_lines = max(1, top_margin_pixels // (font_size + 5))
         
         # Add top margin lines before the text
         text_with_margin = '\n' * top_margin_lines + text

@@ -8,7 +8,7 @@ background:
 # Text formatting settings
 text:
   font: "Arial"
-  size: 40
+  size: 32
   color: "#FFFFFF"  # White text
   alignment: "center"
   width: 50         # Maximum width in characters for text wrapping
@@ -24,3 +24,15 @@ window:
 hotkeys:
   forward: "n"
   backward: "Shift+n"
+
+# Application icon settings
+icon:
+  primary: "favicon_48x48.png"    # Primary icon file (PNG format, Linux optimized)
+  fallback: "favicon6.png"        # Fallback icon file if primary not found
+
+# Layout and spacing settings
+layout:
+  top_margin: 50                 # Top margin in pixels for text display
+  horizontal_padding: 50          # Horizontal padding in pixels for text display
+  file_frame_padding: 10          # Padding for file selection frame
+  grid_padding: 15                # Grid padding for main layout
