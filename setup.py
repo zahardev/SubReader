@@ -11,7 +11,7 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 
 setup(
     name="subreader",
-    version="1.0.0",
+    version="1.3.0",
     author="SubReader Team",
     description="A Linux GUI text reader application with file selection interface",
     long_description=long_description,

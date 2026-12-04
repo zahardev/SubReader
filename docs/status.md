@@ -48,7 +48,7 @@ Each new task means a new version of the program. Please increment the version y
 Example:
 Current version: 1.2.0
 If asking to fix a bug: planned version is 1.2.1
-If asking for a new feature: planned version is 1.3.0.
+If asking for a new feature: planned version is 1.4.0.
 
 ### Feature Implementation
 When asking for a feature or a bug fix, you must:  
@@ -69,10 +69,11 @@ Please use @guidelines.mdc for best practices.
 - [x] [Version 1.2.2] - COMPLETE ✅ | See /docs/versions/1.2.2.md
 - [x] [Version 1.2.3] - COMPLETE ✅ | See /docs/versions/1.2.3.md
 - [x] [Version 1.2.4] - COMPLETE ✅ | See /docs/versions/1.2.4.md
+- [x] [Version 1.3.0] - COMPLETE ✅ | See /docs/versions/1.3.0.md (Step 5 integration tests deferred to 1.4.0)
 
 ---
 
-Last Updated: September 12, 2025
+Last Updated: December 4, 2026
 
 ## Version 1.0.0 - COMPLETE ✅
 

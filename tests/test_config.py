@@ -41,6 +41,16 @@ class TestConfig(unittest.TestCase):
             'hotkeys': {
                 'forward': 'Ctrl+n',
                 'backward': 'Ctrl+Shift+n'
+            },
+            'icon': {
+                'primary': 'favicon_48x48.png',
+                'fallback': 'favicon6.png'
+            },
+            'layout': {
+                'top_margin': 50,
+                'horizontal_padding': 50,
+                'file_frame_padding': 10,
+                'grid_padding': 15
             }
         }
     
@@ -174,7 +184,17 @@ class TestConfig(unittest.TestCase):
                 'padding': 10
             },
             'window': {'width': 800, 'height': 600, 'fullscreen': False},
-            'hotkeys': {'forward': 'n', 'backward': 'Shift+n'}
+            'hotkeys': {'forward': 'n', 'backward': 'Shift+n'},
+            'icon': {
+                'primary': 'favicon_48x48.png',
+                'fallback': 'favicon6.png'
+            },
+            'layout': {
+                'top_margin': 50,
+                'horizontal_padding': 50,
+                'file_frame_padding': 10,
+                'grid_padding': 15
+            }
         }
         self.assertTrue(config.validate_config(valid_config))
         
@@ -187,6 +207,312 @@ class TestConfig(unittest.TestCase):
         invalid_config = valid_config.copy()
         del invalid_config['text']['padding']
         self.assertFalse(config.validate_config(invalid_config))
+    
+    def test_get_user_preferences_dir_xdg_compliance(self):
+        """Test that get_user_preferences_dir follows XDG Base Directory specification."""
+        config = Config()
+        prefs_dir = config.get_user_preferences_dir()
+        
+        # Should be a Path object
+        self.assertIsInstance(prefs_dir, Path)
+        
+        # Should be in user's home directory
+        self.assertTrue(str(prefs_dir).startswith(str(Path.home())))
+        
+        # Should contain 'subreader' in the path
+        self.assertIn('subreader', str(prefs_dir))
+    
+    def test_get_user_preferences_dir_xdg_config_home(self):
+        """Test XDG_CONFIG_HOME environment variable handling."""
+        import os
+        from pathlib import Path
+        
+        # Save original environment
+        original_xdg_config_home = os.environ.get('XDG_CONFIG_HOME')
+        
+        try:
+            # Set custom XDG_CONFIG_HOME
+            custom_config_home = str(Path.home() / 'custom_config')
+            os.environ['XDG_CONFIG_HOME'] = custom_config_home
+            
+            config = Config()
+            prefs_dir = config.get_user_preferences_dir()
+            
+            # Should use custom XDG_CONFIG_HOME
+            expected_path = Path(custom_config_home) / 'subreader'
+            self.assertEqual(prefs_dir, expected_path)
+            
+        finally:
+            # Restore original environment
+            if original_xdg_config_home is not None:
+                os.environ['XDG_CONFIG_HOME'] = original_xdg_config_home
+            elif 'XDG_CONFIG_HOME' in os.environ:
+                del os.environ['XDG_CONFIG_HOME']
+    
+    def test_get_user_preferences_dir_default_fallback(self):
+        """Test default fallback to ~/.config/subreader when XDG_CONFIG_HOME not set."""
+        import os
+        
+        # Save original environment
+        original_xdg_config_home = os.environ.get('XDG_CONFIG_HOME')
+        
+        try:
+            # Remove XDG_CONFIG_HOME if it exists
+            if 'XDG_CONFIG_HOME' in os.environ:
+                del os.environ['XDG_CONFIG_HOME']
+            
+            config = Config()
+            prefs_dir = config.get_user_preferences_dir()
+            
+            # Should fallback to ~/.config/subreader
+            expected_path = Path.home() / '.config' / 'subreader'
+            self.assertEqual(prefs_dir, expected_path)
+            
+        finally:
+            # Restore original environment
+            if original_xdg_config_home is not None:
+                os.environ['XDG_CONFIG_HOME'] = original_xdg_config_home
+    
+    def test_get_user_preferences_file(self):
+        """Test that get_user_preferences_file returns correct file path."""
+        config = Config()
+        prefs_file = config.get_user_preferences_file()
+        
+        # Should be a Path object
+        self.assertIsInstance(prefs_file, Path)
+        
+        # Should be named 'preferences.yaml'
+        self.assertEqual(prefs_file.name, 'preferences.yaml')
+        
+        # Should be in the preferences directory
+        prefs_dir = config.get_user_preferences_dir()
+        self.assertEqual(prefs_file.parent, prefs_dir)
+    
+    def test_user_preferences_directory_creation(self):
+        """Test that user preferences directory can be created."""
+        import tempfile
+        import os
+        from pathlib import Path
+        
+        config = Config()
+        prefs_dir = config.get_user_preferences_dir()
+        
+        # Test that directory creation doesn't raise an error
+        try:
+            prefs_dir.mkdir(parents=True, exist_ok=True)
+            self.assertTrue(prefs_dir.exists())
+            self.assertTrue(prefs_dir.is_dir())
+        finally:
+            # Clean up - only if we created it in a test location
+            if 'test' in str(prefs_dir) and prefs_dir.exists():
+                import shutil
+                shutil.rmtree(prefs_dir, ignore_errors=True)
+    
+    def test_load_user_preferences_default_structure(self):
+        """Test that load_user_preferences returns default preferences structure."""
+        config = Config()
+        preferences = config.load_user_preferences()
+        
+        # Should return a dictionary
+        self.assertIsInstance(preferences, dict)
+        
+        # Should have window section
+        self.assertIn('window', preferences)
+        self.assertIsInstance(preferences['window'], dict)
+        
+        # Should have files section
+        self.assertIn('files', preferences)
+        self.assertIsInstance(preferences['files'], dict)
+        
+        # Should have metadata section
+        self.assertIn('metadata', preferences)
+        self.assertIsInstance(preferences['metadata'], dict)
+        
+        # Check window preferences structure
+        window_prefs = preferences['window']
+        self.assertIn('last_width', window_prefs)
+        self.assertIn('last_height', window_prefs)
+        self.assertIn('last_x', window_prefs)
+        self.assertIn('last_y', window_prefs)
+        self.assertIn('remember_geometry', window_prefs)
+        self.assertIn('remember_position', window_prefs)
+        
+        # Check files preferences structure
+        files_prefs = preferences['files']
+        self.assertIn('last_file_path', files_prefs)
+        self.assertIn('auto_load_last_file', files_prefs)
+        
+        # Check metadata structure
+        metadata = preferences['metadata']
+        self.assertIn('version', metadata)
+        self.assertIn('last_updated', metadata)
+    
+    def test_load_user_preferences_missing_file(self):
+        """Test that load_user_preferences creates default preferences when file doesn't exist."""
+        import tempfile
+        import os
+        from pathlib import Path
+        
+        # Create a temporary directory for testing
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_config_dir = Path(temp_dir) / 'subreader'
+            temp_prefs_file = temp_config_dir / 'preferences.yaml'
+            
+            # Ensure file doesn't exist
+            self.assertFalse(temp_prefs_file.exists())
+            
+            # Mock the get_user_preferences_file method to return our temp file
+            config = Config()
+            original_method = config.get_user_preferences_file
+            config.get_user_preferences_file = lambda: temp_prefs_file
+            
+            try:
+                preferences = config.load_user_preferences()
+                
+                # Should return default preferences
+                self.assertIsInstance(preferences, dict)
+                self.assertIn('window', preferences)
+                self.assertIn('files', preferences)
+                self.assertIn('metadata', preferences)
+                
+                # Should have created the preferences file
+                self.assertTrue(temp_prefs_file.exists())
+                
+            finally:
+                # Restore original method
+                config.get_user_preferences_file = original_method
+    
+    def test_save_user_preferences(self):
+        """Test that save_user_preferences writes preferences to file."""
+        import tempfile
+        import yaml
+        from pathlib import Path
+        
+        # Create a temporary directory for testing
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_config_dir = Path(temp_dir) / 'subreader'
+            temp_config_dir.mkdir(parents=True, exist_ok=True)
+            temp_prefs_file = temp_config_dir / 'preferences.yaml'
+            
+            # Mock the get_user_preferences_file method to return our temp file
+            config = Config()
+            original_method = config.get_user_preferences_file
+            config.get_user_preferences_file = lambda: temp_prefs_file
+            
+            try:
+                # Test preferences data
+                test_preferences = {
+                    'window': {
+                        'last_width': 1024,
+                        'last_height': 768,
+                        'last_x': 100,
+                        'last_y': 200,
+                        'remember_geometry': True,
+                        'remember_position': False
+                    },
+                    'files': {
+                        'last_file_path': '/home/user/test.txt',
+                        'auto_load_last_file': True
+                    },
+                    'metadata': {
+                        'version': '1.3.0',
+                        'last_updated': '2025-09-13T13:06:55'
+                    }
+                }
+                
+                # Save preferences
+                config.save_user_preferences(test_preferences)
+                
+                # Verify file was created
+                self.assertTrue(temp_prefs_file.exists())
+                
+                # Verify file content
+                with open(temp_prefs_file, 'r', encoding='utf-8') as f:
+                    saved_preferences = yaml.safe_load(f)
+                
+                self.assertEqual(saved_preferences, test_preferences)
+                
+            finally:
+                # Restore original method
+                config.get_user_preferences_file = original_method
+    
+    def test_load_user_preferences_corrupted_file(self):
+        """Test that load_user_preferences handles corrupted YAML files gracefully."""
+        import tempfile
+        from pathlib import Path
+        
+        # Create a temporary directory for testing
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_config_dir = Path(temp_dir) / 'subreader'
+            temp_config_dir.mkdir(parents=True, exist_ok=True)
+            temp_prefs_file = temp_config_dir / 'preferences.yaml'
+            
+            # Create a corrupted YAML file
+            with open(temp_prefs_file, 'w', encoding='utf-8') as f:
+                f.write('invalid: yaml: content: [')
+            
+            # Mock the get_user_preferences_file method to return our temp file
+            config = Config()
+            original_method = config.get_user_preferences_file
+            config.get_user_preferences_file = lambda: temp_prefs_file
+            
+            try:
+                preferences = config.load_user_preferences()
+                
+                # Should return default preferences when file is corrupted
+                self.assertIsInstance(preferences, dict)
+                self.assertIn('window', preferences)
+                self.assertIn('files', preferences)
+                self.assertIn('metadata', preferences)
+                
+            finally:
+                # Restore original method
+                config.get_user_preferences_file = original_method
+    
+    def test_save_user_preferences_io_error(self):
+        """Test that save_user_preferences handles I/O errors gracefully."""
+        import tempfile
+        from pathlib import Path
+        
+        # Create a temporary directory for testing
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_config_dir = Path(temp_dir) / 'subreader'
+            temp_config_dir.mkdir(parents=True, exist_ok=True)
+            
+            # Create a file that we'll make read-only to cause I/O error
+            temp_prefs_file = temp_config_dir / 'preferences.yaml'
+            temp_prefs_file.touch()
+            temp_prefs_file.chmod(0o444)  # Read-only
+            
+            # Mock the get_user_preferences_file method to return our temp file
+            config = Config()
+            original_method = config.get_user_preferences_file
+            config.get_user_preferences_file = lambda: temp_prefs_file
+            
+            try:
+                test_preferences = {
+                    'window': {'last_width': 800},
+                    'files': {'last_file_path': ''},
+                    'metadata': {'version': '1.3.0'}
+                }
+                
+                # Should not raise an exception, should handle gracefully
+                config.save_user_preferences(test_preferences)
+                
+                # If we get here, the error was handled gracefully
+                self.assertTrue(True)
+                
+            except Exception as e:
+                # If an exception is raised, it should be a specific type we can handle
+                self.fail(f"save_user_preferences should handle I/O errors gracefully, but raised: {e}")
+                
+            finally:
+                # Restore original method and file permissions
+                config.get_user_preferences_file = original_method
+                try:
+                    temp_prefs_file.chmod(0o644)  # Restore write permissions
+                except:
+                    pass
 
 
 if __name__ == "__main__":

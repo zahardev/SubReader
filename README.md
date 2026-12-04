@@ -107,8 +107,8 @@ python3 main.py
 
 ### Navigation Controls
 
-- **Ctrl+N**: Move to next line
-- **Ctrl+Shift+N**: Move to previous line
+- **J**: Move to next line
+- **K**: Move to previous line
 
 ## Configuration
 
@@ -134,8 +134,8 @@ window:
 
 # Navigation hotkeys
 hotkeys:
-  forward: "Ctrl+n"
-  backward: "Ctrl+Shift+n"
+  forward: "j"
+  backward: "k"
 ```
 
 ## File Requirements

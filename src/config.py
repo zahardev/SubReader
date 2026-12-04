@@ -178,3 +178,195 @@ class Config:
             dict: Layout settings with spacing and padding values
         """
         return config_data['layout']
+    
+    def get_user_preferences_dir(self):
+        """
+        Get user preferences directory following XDG Base Directory specification.
+        
+        Returns:
+            Path: Path to user preferences directory
+        
+        Fallback order:
+        1. XDG_CONFIG_HOME/subreader (if XDG_CONFIG_HOME is set)
+        2. ~/.config/subreader (default XDG location)
+        3. ~/.subreader (fallback if .config doesn't exist)
+        """
+        # Try XDG_CONFIG_HOME first
+        xdg_config_home = os.environ.get('XDG_CONFIG_HOME')
+        if xdg_config_home:
+            return Path(xdg_config_home) / 'subreader'
+        
+        # Fallback to ~/.config/subreader (standard XDG location)
+        config_dir = Path.home() / '.config' / 'subreader'
+        
+        # Check if .config directory exists or can be created
+        if self._can_create_directory(config_dir):
+            return config_dir
+        
+        # Final fallback to ~/.subreader
+        return Path.home() / '.subreader'
+    
+    def get_user_preferences_file(self):
+        """
+        Get user preferences file path.
+        
+        Returns:
+            Path: Path to preferences.yaml file
+        """
+        return self.get_user_preferences_dir() / 'preferences.yaml'
+    
+    def _can_create_directory(self, directory_path):
+        """
+        Check if a directory can be created.
+        
+        Args:
+            directory_path (Path): Path to directory to check
+        
+        Returns:
+            bool: True if directory can be created, False otherwise
+        """
+        try:
+            # Check if parent directory exists
+            if directory_path.parent.exists():
+                return True
+            
+            # Try to create parent directory
+            directory_path.parent.mkdir(parents=True, exist_ok=True)
+            return True
+        except (OSError, PermissionError):
+            return False
+    
+    def load_user_preferences(self):
+        """
+        Load user preferences from file with fallback to defaults.
+        
+        Returns:
+            dict: User preferences data with default values if file doesn't exist or is corrupted
+        """
+        preferences_file = self.get_user_preferences_file()
+        
+        # Ensure directory exists
+        preferences_file.parent.mkdir(parents=True, exist_ok=True)
+        
+        # Try to load existing preferences
+        if preferences_file.exists():
+            try:
+                with open(preferences_file, 'r', encoding='utf-8') as f:
+                    preferences = yaml.safe_load(f)
+                
+                # Validate preferences structure
+                if self._validate_user_preferences(preferences):
+                    return preferences
+                else:
+                    # Invalid structure, fall back to defaults
+                    pass
+            except (yaml.YAMLError, OSError, IOError):
+                # Corrupted file or I/O error, fall back to defaults
+                pass
+        
+        # Return default preferences and save them to file
+        default_preferences = self._get_default_user_preferences()
+        self.save_user_preferences(default_preferences)
+        return default_preferences
+    
+    def save_user_preferences(self, preferences):
+        """
+        Save user preferences to file.
+        
+        Args:
+            preferences (dict): Preferences data to save
+        """
+        preferences_file = self.get_user_preferences_file()
+        
+        # Ensure directory exists
+        preferences_file.parent.mkdir(parents=True, exist_ok=True)
+        
+        try:
+            # Update metadata with current timestamp
+            if 'metadata' not in preferences:
+                preferences['metadata'] = {}
+            preferences['metadata']['last_updated'] = self._get_current_timestamp()
+            
+            # Write preferences to file
+            with open(preferences_file, 'w', encoding='utf-8') as f:
+                yaml.dump(preferences, f, default_flow_style=False, sort_keys=False)
+                
+        except (OSError, IOError, PermissionError):
+            # Handle I/O errors gracefully - don't raise exception
+            # In a real application, you might want to log this
+            pass
+    
+    def _get_default_user_preferences(self):
+        """
+        Get default user preferences structure.
+        
+        Returns:
+            dict: Default preferences data
+        """
+        return {
+            'window': {
+                'last_width': 800,
+                'last_height': 600,
+                'last_x': 100,
+                'last_y': 100,
+                'remember_geometry': True,
+                'remember_position': False
+            },
+            'files': {
+                'last_file_path': '',
+                'auto_load_last_file': False
+            },
+            'metadata': {
+                'version': '1.3.0',
+                'last_updated': self._get_current_timestamp()
+            }
+        }
+    
+    def _validate_user_preferences(self, preferences):
+        """
+        Validate user preferences structure.
+        
+        Args:
+            preferences (dict): Preferences data to validate
+        
+        Returns:
+            bool: True if valid, False otherwise
+        """
+        if not isinstance(preferences, dict):
+            return False
+        
+        # Check required sections
+        required_sections = ['window', 'files', 'metadata']
+        for section in required_sections:
+            if section not in preferences or not isinstance(preferences[section], dict):
+                return False
+        
+        # Check window section
+        window_required = ['last_width', 'last_height', 'last_x', 'last_y', 'remember_geometry', 'remember_position']
+        for field in window_required:
+            if field not in preferences['window']:
+                return False
+        
+        # Check files section
+        files_required = ['last_file_path', 'auto_load_last_file']
+        for field in files_required:
+            if field not in preferences['files']:
+                return False
+        
+        # Check metadata section
+        metadata_required = ['version', 'last_updated']
+        for field in metadata_required:
+            if field not in preferences['metadata']:
+                return False
+        
+        return True
+    
+    def _get_current_timestamp(self):
+        """
+        Get current timestamp in ISO format.
+        
+        Returns:
+            str: Current timestamp in YYYY-MM-DDTHH:MM:SS format
+        """
+        from datetime import datetime
+        return datetime.now().strftime('%Y-%m-%dT%H:%M:%S')

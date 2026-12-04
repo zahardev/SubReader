@@ -12,10 +12,20 @@ from unittest.mock import Mock, patch
 # Add src to path for imports
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root / "src"))
+sys.path.insert(0, str(Path(__file__).parent))
 
 from gui import SubReaderGUI
 from text_handler import TextHandler
 from config import Config
+from gui_test_support import start_gui_test_environment, stop_gui_test_environment, make_config_mock
+
+
+def setUpModule():
+    start_gui_test_environment()
+
+
+def tearDownModule():
+    stop_gui_test_environment()
 
 
 class TestSubReaderIntegration(unittest.TestCase):
@@ -75,7 +85,7 @@ class TestSubReaderIntegration(unittest.TestCase):
             mock_path.return_value = mock_path_instance
             
             # Mock config
-            mock_config_instance = Mock()
+            mock_config_instance = make_config_mock()
             mock_config_instance.load_config.return_value = {
                 'background': {'color': '#000000'},
                 'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center', 'width': 50, 'padding': 10},
@@ -131,7 +141,7 @@ class TestSubReaderIntegration(unittest.TestCase):
             mock_path.return_value = mock_path_instance
             
             # Mock config
-            mock_config_instance = Mock()
+            mock_config_instance = make_config_mock()
             mock_config_instance.load_config.return_value = {
                 'background': {'color': '#000000'},
                 'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center', 'width': 50, 'padding': 10},
@@ -186,7 +196,7 @@ class TestSubReaderIntegration(unittest.TestCase):
             mock_path.return_value = mock_path_instance
             
             # Mock config
-            mock_config_instance = Mock()
+            mock_config_instance = make_config_mock()
             mock_config_instance.load_config.return_value = {
                 'background': {'color': '#000000'},
                 'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center', 'width': 50, 'padding': 10},
@@ -241,7 +251,7 @@ class TestSubReaderIntegration(unittest.TestCase):
             mock_path.return_value = mock_path_instance
             
             # Mock config
-            mock_config_instance = Mock()
+            mock_config_instance = make_config_mock()
             mock_config_instance.load_config.return_value = {
                 'background': {'color': '#000000'},
                 'text': {'font': 'Arial', 'size': 24, 'color': '#FFFFFF', 'alignment': 'center', 'width': 50, 'padding': 10},
@@ -323,7 +333,7 @@ class TestSubReaderIntegration(unittest.TestCase):
             mock_path.return_value = mock_path_instance
             
             # Mock config with specific values
-            mock_config_instance = Mock()
+            mock_config_instance = make_config_mock()
             test_config = {
                 'background': {'color': '#FF0000'},  # Red background
                 'text': {'font': 'Courier', 'size': 32, 'color': '#00FF00', 'alignment': 'left', 'width': 60, 'padding': 15},  # Different settings

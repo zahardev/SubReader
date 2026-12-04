@@ -57,7 +57,6 @@ class SubReaderGUI:
             self.root = root
             
         self.root.title("SubReader")
-        self.root.geometry("600x400")
         self.root.configure(bg=DarkTheme.BACKGROUND_PRIMARY)
         
         # File path variable
@@ -72,6 +71,13 @@ class SubReaderGUI:
         # Load configuration early for layout settings
         self.config_data = self.config_manager.load_config()
         
+        # Load user preferences and set window geometry
+        self.user_preferences = self.config_manager.load_user_preferences()
+        self._set_window_geometry()
+        
+        # Load last file path from preferences
+        self._load_last_file_path_from_preferences()
+        
         # Load application icon
         self.load_application_icon()
         
@@ -82,6 +88,9 @@ class SubReaderGUI:
         
         # Create GUI components
         self.create_widgets()
+        
+        # Bind window events for geometry persistence
+        self._bind_window_events()
         
         # If file_path is provided, load it automatically
         if file_path:
@@ -258,6 +267,9 @@ class SubReaderGUI:
             lines = self.text_handler.load_file(file_path)
             self.loaded_lines = lines
             self.current_line_index = 0
+            
+            # Save file path to preferences after successful loading
+            self._save_file_path_to_preferences(file_path)
             
             # Create text display area
             self.create_text_display()
@@ -543,5 +555,103 @@ For more information, see the documentation in the docs/ folder."""
     
     def on_closing(self):
         """Handle window closing gracefully."""
+        # Save final window geometry before closing
+        self._save_window_geometry()
         self.root.quit()
         self.root.destroy()
+    
+    def _set_window_geometry(self):
+        """Set window geometry from user preferences or defaults."""
+        window_prefs = self.user_preferences['window']
+        
+        # Check if geometry should be remembered
+        if window_prefs.get('remember_geometry', True):
+            width = window_prefs.get('last_width', self.config_data['window']['width'])
+            height = window_prefs.get('last_height', self.config_data['window']['height'])
+            
+            # Check if position should be remembered
+            if window_prefs.get('remember_position', False):
+                x = window_prefs.get('last_x', 100)
+                y = window_prefs.get('last_y', 100)
+                geometry = f"{width}x{height}+{x}+{y}"
+            else:
+                geometry = f"{width}x{height}"
+        else:
+            # Use default geometry from config
+            geometry = f"{self.config_data['window']['width']}x{self.config_data['window']['height']}"
+        
+        self.root.geometry(geometry)
+    
+    def _bind_window_events(self):
+        """Bind window events for geometry persistence."""
+        # Bind Configure event to save geometry on resize
+        self.root.bind('<Configure>', self.on_window_configure)
+    
+    def on_window_configure(self, event):
+        """Handle window resize events to save geometry."""
+        # Only save if this is a window resize event (not widget resize)
+        if event.widget == self.root:
+            self._save_window_geometry()
+    
+    def _save_window_geometry(self):
+        """Save current window geometry to user preferences."""
+        try:
+            # Get current geometry
+            geometry = self.root.geometry()
+            
+            # Parse geometry string (format: "WIDTHxHEIGHT+X+Y" or "WIDTHxHEIGHT")
+            if '+' in geometry:
+                size_pos = geometry.split('+')
+                size = size_pos[0]
+                x = int(size_pos[1])
+                y = int(size_pos[2])
+            else:
+                size = geometry
+                x = 100  # Default position
+                y = 100  # Default position
+            
+            width, height = map(int, size.split('x'))
+            
+            # Update user preferences
+            self.user_preferences['window']['last_width'] = width
+            self.user_preferences['window']['last_height'] = height
+            self.user_preferences['window']['last_x'] = x
+            self.user_preferences['window']['last_y'] = y
+            
+            # Save preferences
+            self.config_manager.save_user_preferences(self.user_preferences)
+            
+        except (ValueError, IndexError):
+            # Handle parsing errors gracefully
+            pass
+    
+    def _save_file_path_to_preferences(self, file_path):
+        """Save file path to user preferences."""
+        try:
+            # Update user preferences
+            self.user_preferences['files']['last_file_path'] = file_path
+            
+            # Save preferences
+            self.config_manager.save_user_preferences(self.user_preferences)
+            
+        except Exception:
+            # Handle errors gracefully - don't interrupt file loading
+            pass
+    
+    def _load_last_file_path_from_preferences(self):
+        """Load last file path from user preferences and set it in the GUI."""
+        try:
+            files_prefs = self.user_preferences['files']
+            last_file_path = files_prefs.get('last_file_path', '')
+            
+            if last_file_path:
+                # Set the file path in the GUI
+                self.file_path_var.set(last_file_path)
+                
+                # Auto-load the file if enabled
+                if files_prefs.get('auto_load_last_file', False):
+                    self.run_application()
+                    
+        except Exception:
+            # Handle errors gracefully - don't interrupt GUI initialization
+            pass

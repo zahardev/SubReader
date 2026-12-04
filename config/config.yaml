@@ -8,7 +8,7 @@ background:
 # Text formatting settings
 text:
   font: "Arial"
-  size: 32
+  size: 36
   color: "#FFFFFF"  # White text
   alignment: "center"
   width: 50         # Maximum width in characters for text wrapping
@@ -16,14 +16,14 @@ text:
 
 # Window settings
 window:
-  width: 800
-  height: 600
+  width: 200
+  height: 200
   fullscreen: false
 
 # Navigation hotkeys
 hotkeys:
-  forward: "n"
-  backward: "Shift+n"
+  forward: "j"
+  backward: "k"
 
 # Application icon settings
 icon:
@@ -33,6 +33,6 @@ icon:
 # Layout and spacing settings
 layout:
   top_margin: 50                 # Top margin in pixels for text display
-  horizontal_padding: 50          # Horizontal padding in pixels for text display
+  horizontal_padding: 150          # Horizontal padding in pixels for text display
   file_frame_padding: 10          # Padding for file selection frame
   grid_padding: 15                # Grid padding for main layout
