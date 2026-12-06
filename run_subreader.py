@@ -23,10 +23,11 @@ def main():
     signal.signal(signal.SIGINT, signal_handler)
     
     # Import main module to use argument parsing
-    from main import parse_arguments, validate_file_path
+    from main import parse_arguments, validate_file_path, start_logging
     
     # Parse command-line arguments
     args = parse_arguments()
+    start_logging()
     
     # Validate file path if provided
     validated_file_path = validate_file_path(args.file_path)

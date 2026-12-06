@@ -15,6 +15,7 @@ sys.path.insert(0, str(project_root / "src"))
 sys.path.insert(0, str(Path(__file__).parent))
 
 from gui import SubReaderGUI
+from app_logging import report_tk_callback_exception
 from gui_test_support import start_gui_test_environment, stop_gui_test_environment, make_config_mock, default_config
 
 
@@ -128,18 +129,15 @@ class TestSubReaderGUI(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
-             patch('tkinter.filedialog.askopenfilename') as mock_dialog:
+             patch('gui.ask_open_filename') as mock_dialog:
             
             mock_dialog.return_value = str(self.valid_text_file)
             
             gui = SubReaderGUI()
             gui.browse_file()
             
-            # Verify file dialog was called
-            mock_dialog.assert_called_once_with(
-                title="Select Text File",
-                filetypes=[("Text files", "*.txt"), ("All files", "*.*")]
-            )
+            # Verify native file dialog was called with start folder and parent window
+            mock_dialog.assert_called_once_with(gui._get_dialog_start_dir(), parent=gui.root)
     
     def test_file_path_updated_after_browse(self):
         """Test that file path is updated after browsing."""
@@ -149,7 +147,7 @@ class TestSubReaderGUI(unittest.TestCase):
              patch('tkinter.ttk.Label'), \
              patch('tkinter.ttk.Entry'), \
              patch('tkinter.ttk.Button'), \
-             patch('tkinter.filedialog.askopenfilename') as mock_dialog, \
+             patch('gui.ask_open_filename') as mock_dialog, \
              patch('tkinter.StringVar') as mock_stringvar:
             
             mock_dialog.return_value = str(self.valid_text_file)
@@ -161,6 +159,46 @@ class TestSubReaderGUI(unittest.TestCase):
             
             # Verify file path was updated
             mock_var.set.assert_called_with(str(self.valid_text_file))
+    
+    def test_browse_cancel_keeps_file_path(self):
+        """Test that cancelling the dialog leaves the file path unchanged."""
+        with patch('tkinter.Tk'), \
+             patch('gui.ask_open_filename', return_value=None), \
+             patch('tkinter.StringVar') as mock_stringvar:
+            mock_var = Mock()
+            mock_stringvar.return_value = mock_var
+            
+            gui = SubReaderGUI()
+            mock_var.set.reset_mock()
+            gui.browse_file()
+            
+            mock_var.set.assert_not_called()
+    
+    def test_tk_callback_errors_and_heartbeat_are_wired(self):
+        """Test that Tk callback errors are logged and the UI loop feeds the freeze watchdog."""
+        with patch('tkinter.Tk') as mock_tk:
+            gui = SubReaderGUI()
+            
+            self.assertIs(gui.root.report_callback_exception, report_tk_callback_exception)
+            with patch.object(gui.freeze_watchdog, 'beat') as mock_beat:
+                gui.check_signals()
+            mock_beat.assert_called_once()
+    
+    def test_dialog_start_dir_is_last_file_folder(self):
+        """Test that the dialog opens in the last opened file's folder."""
+        with patch('tkinter.Tk'):
+            gui = SubReaderGUI()
+            gui.user_preferences['files']['last_file_path'] = str(self.valid_text_file)
+            
+            self.assertEqual(gui._get_dialog_start_dir(), str(self.test_data_dir))
+    
+    def test_dialog_start_dir_defaults_to_home(self):
+        """Test that the dialog opens in home when the last folder is missing or gone."""
+        with patch('tkinter.Tk'):
+            gui = SubReaderGUI()
+            for last_file_path in ('', '/nonexistent/folder/file.txt'):
+                gui.user_preferences['files']['last_file_path'] = last_file_path
+                self.assertEqual(gui._get_dialog_start_dir(), str(Path.home()))
     
     def test_run_button_with_valid_file(self):
         """Test Run button with valid text file."""
@@ -919,11 +957,22 @@ class TestSubReaderGUI(unittest.TestCase):
             mock_event = Mock()
             mock_event.widget = mock_root
             
-            # Call on_window_configure
+            # Two quick resize events: only the last one schedules a save
+            mock_root.after.side_effect = ['job-1', 'job-2']
+            gui.on_window_configure(mock_event)
             gui.on_window_configure(mock_event)
             
-            # Verify save_user_preferences was called
+            mock_root.after_cancel.assert_called_once_with('job-1')
+            mock_config.save_user_preferences.assert_not_called()
+            
+            # Run the scheduled (debounced) save
+            delay, callback = mock_root.after.call_args[0]
+            self.assertEqual(delay, 500)
+            callback()
+            
+            # Verify save_user_preferences was called once
             mock_config.save_user_preferences.assert_called_once()
+            self.assertIsNone(gui._geometry_save_job)
             
             # Verify the saved preferences contain the correct geometry
             saved_preferences = mock_config.save_user_preferences.call_args[0][0]

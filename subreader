@@ -2,6 +2,7 @@
 """
 SubReader - Global command line entry point.
 """
+import logging
 import sys
 import os
 from pathlib import Path
@@ -42,10 +43,11 @@ def main():
     """Launch SubReader application."""
     try:
         # Import main module to use argument parsing
-        from main import parse_arguments, validate_file_path
+        from main import parse_arguments, validate_file_path, start_logging
         
         # Parse command-line arguments
         args = parse_arguments()
+        start_logging()
         
         # Validate file path if provided
         if args.file_path:
@@ -70,6 +72,7 @@ def main():
         
         app.run()
     except Exception as e:
+        logging.getLogger('subreader').exception("Error launching SubReader")
         print(f"Error launching SubReader: {e}")
         sys.exit(1)
 

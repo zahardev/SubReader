@@ -2,14 +2,24 @@
 Main entry point for SubReader application.
 """
 import sys
+import os
 import argparse
+import logging
+import platform
 import signal
+import tkinter
 from pathlib import Path
 
 try:
+    from .version import __version__
     from .gui import SubReaderGUI
+    from .app_logging import setup_logging
 except ImportError:
+    from version import __version__
     from gui import SubReaderGUI
+    from app_logging import setup_logging
+
+logger = logging.getLogger(__name__)
 
 
 def parse_arguments():
@@ -84,12 +94,22 @@ def signal_handler(sig, frame):
     sys.exit(0)
 
 
+def start_logging():
+    """Set up the log file and crash hooks, then log the runtime environment."""
+    log_path = setup_logging()
+    logger.info("SubReader %s starting (Python %s, Tk %s, desktop %s, log %s)",
+                __version__, platform.python_version(), tkinter.TkVersion,
+                os.environ.get('XDG_CURRENT_DESKTOP', 'unknown'), log_path)
+
+
 def main():
     """Main entry point for the SubReader application."""
     # Set up signal handler for Ctrl+C
     signal.signal(signal.SIGINT, signal_handler)
     
     args = parse_arguments()
+    
+    start_logging()
     
     # Validate file path if provided
     validated_file_path = validate_file_path(args.file_path)

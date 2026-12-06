@@ -1,15 +1,23 @@
 """
 GUI components for SubReader using tkinter.
 """
+import logging
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, messagebox
 from pathlib import Path
 try:
     from .text_handler import TextHandler
     from .config import Config
+    from .file_dialog import ask_open_filename
+    from .app_logging import FreezeWatchdog, report_tk_callback_exception
 except ImportError:
     from text_handler import TextHandler
     from config import Config
+    from file_dialog import ask_open_filename
+    from app_logging import FreezeWatchdog, report_tk_callback_exception
+
+logger = logging.getLogger(__name__)
+GEOMETRY_SAVE_DELAY_MS = 500
 
 
 # Modern Dark Color Palette (GitHub Dark inspired)
@@ -55,6 +63,10 @@ class SubReaderGUI:
             self.root = tk.Tk()
         else:
             self.root = root
+        
+        self.root.report_callback_exception = report_tk_callback_exception
+        self.freeze_watchdog = FreezeWatchdog()
+        self._geometry_save_job = None
             
         self.root.title("SubReader")
         self.root.configure(bg=DarkTheme.BACKGROUND_PRIMARY)
@@ -127,10 +139,9 @@ class SubReaderGUI:
                 self._icon_image = icon_image
                 return
                 
-        except Exception as e:
-            # Silently continue without icon if loading fails
-            # This ensures the application works even if icon files are missing
-            pass
+        except Exception:
+            # Continue without icon if loading fails; the app works without it
+            logger.warning("Cannot load application icon", exc_info=True)
     
     def create_widgets(self):
         """Create and layout GUI widgets."""
@@ -239,14 +250,20 @@ class SubReaderGUI:
                        background=DarkTheme.BACKGROUND_PRIMARY)
     
     def browse_file(self):
-        """Open file dialog to select a text file."""
-        file_path = filedialog.askopenfilename(
-            title="Select Text File",
-            filetypes=[("Text files", "*.txt"), ("All files", "*.*")]
-        )
+        """Open the native file dialog to select a text file."""
+        file_path = ask_open_filename(self._get_dialog_start_dir(), parent=self.root)
         
         if file_path:
             self.file_path_var.set(file_path)
+    
+    def _get_dialog_start_dir(self):
+        """Return the last opened file's folder, or the home folder if it is unavailable."""
+        last_file_path = self.user_preferences.get('files', {}).get('last_file_path', '')
+        if last_file_path:
+            last_folder = Path(last_file_path).expanduser().parent
+            if last_folder.is_dir():
+                return str(last_folder)
+        return str(Path.home())
     
     def run_application(self):
         """Run the application with the selected file."""
@@ -270,6 +287,7 @@ class SubReaderGUI:
             
             # Save file path to preferences after successful loading
             self._save_file_path_to_preferences(file_path)
+            logger.info("Loaded %s (%d lines)", file_path, len(lines))
             
             # Create text display area
             self.create_text_display()
@@ -280,11 +298,11 @@ class SubReaderGUI:
             # Display first line
             self.display_current_line()
             
-        except ValueError as e:
-            messagebox.showerror("Error", str(e))
-        except FileNotFoundError as e:
+        except (ValueError, FileNotFoundError) as e:
+            logger.warning("Cannot load %s: %s", file_path, e)
             messagebox.showerror("Error", str(e))
         except Exception as e:
+            logger.exception("Unexpected error loading %s", file_path)
             messagebox.showerror("Error", f"Unexpected error: {str(e)}")
     
     def create_text_display(self):
@@ -539,6 +557,7 @@ For more information, see the documentation in the docs/ folder."""
         signal.signal(signal.SIGINT, self.signal_handler)
         
         # Use after() to periodically check for signals
+        self.freeze_watchdog.start()
         self.check_signals()
         self.root.mainloop()
     
@@ -550,13 +569,20 @@ For more information, see the documentation in the docs/ folder."""
     
     def check_signals(self):
         """Check for signals periodically."""
-        # This method allows signal handling to work with tkinter
+        # This method allows signal handling to work with tkinter;
+        # each tick also tells the freeze watchdog the UI loop is alive
+        self.freeze_watchdog.beat()
         self.root.after(100, self.check_signals)
     
     def on_closing(self):
         """Handle window closing gracefully."""
         # Save final window geometry before closing
+        if self._geometry_save_job is not None:
+            self.root.after_cancel(self._geometry_save_job)
+            self._geometry_save_job = None
         self._save_window_geometry()
+        self.freeze_watchdog.stop()
+        logger.info("SubReader closed")
         self.root.quit()
         self.root.destroy()
     
@@ -588,10 +614,18 @@ For more information, see the documentation in the docs/ folder."""
         self.root.bind('<Configure>', self.on_window_configure)
     
     def on_window_configure(self, event):
-        """Handle window resize events to save geometry."""
-        # Only save if this is a window resize event (not widget resize)
-        if event.widget == self.root:
-            self._save_window_geometry()
+        """Schedule a geometry save once resizing/moving settles."""
+        # Only react to the window itself, not child widget resizes
+        if event.widget != self.root:
+            return
+        if self._geometry_save_job is not None:
+            self.root.after_cancel(self._geometry_save_job)
+        self._geometry_save_job = self.root.after(GEOMETRY_SAVE_DELAY_MS, self._on_geometry_settled)
+    
+    def _on_geometry_settled(self):
+        """Save geometry after the debounce delay."""
+        self._geometry_save_job = None
+        self._save_window_geometry()
     
     def _save_window_geometry(self):
         """Save current window geometry to user preferences."""
@@ -622,8 +656,8 @@ For more information, see the documentation in the docs/ folder."""
             self.config_manager.save_user_preferences(self.user_preferences)
             
         except (ValueError, IndexError):
-            # Handle parsing errors gracefully
-            pass
+            # Keep previous geometry if the string cannot be parsed
+            logger.warning("Cannot parse window geometry", exc_info=True)
     
     def _save_file_path_to_preferences(self, file_path):
         """Save file path to user preferences."""
@@ -635,8 +669,8 @@ For more information, see the documentation in the docs/ folder."""
             self.config_manager.save_user_preferences(self.user_preferences)
             
         except Exception:
-            # Handle errors gracefully - don't interrupt file loading
-            pass
+            # Don't interrupt file loading
+            logger.exception("Cannot save last file path")
     
     def _load_last_file_path_from_preferences(self):
         """Load last file path from user preferences and set it in the GUI."""
@@ -653,5 +687,5 @@ For more information, see the documentation in the docs/ folder."""
                     self.run_application()
                     
         except Exception:
-            # Handle errors gracefully - don't interrupt GUI initialization
-            pass
+            # Don't interrupt GUI initialization
+            logger.exception("Cannot restore last file path")

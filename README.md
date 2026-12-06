@@ -17,6 +17,7 @@ A Linux GUI text reader application with file selection interface that displays 
 - Linux platform
 - tkinter (usually included with Python)
 - PyYAML
+- Optional: `zenity` (or `kdialog`) for the native file dialog; without them SubReader uses Tk's built-in dialog
 
 ## Installation
 
@@ -101,7 +102,7 @@ python3 main.py
 
 ### Application Workflow
 
-1. **File Selection**: Click "Browse..." to select a .txt file
+1. **File Selection**: Click "Browse..." to select a .txt file. The native dialog opens in the folder of the last opened file
 2. **File Validation**: Click "Run" to validate the file
 3. **Text Display**: View text line by line with navigation controls
 
@@ -137,6 +138,12 @@ hotkeys:
   forward: "j"
   backward: "k"
 ```
+
+## Logs and Troubleshooting
+
+SubReader writes a log to `~/.local/state/subreader/subreader.log` (or `$XDG_STATE_HOME/subreader/`). It rotates at about 1 MB and keeps 3 old files. Native crashes go to `crash.log` in the same folder.
+
+If the window stops responding for more than 5 seconds, the stack trace of every thread is written to the log. When reporting a freeze or crash, attach `subreader.log` (and `crash.log` if it is not empty).
 
 ## File Requirements
 

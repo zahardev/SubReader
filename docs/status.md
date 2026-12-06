@@ -69,7 +69,7 @@ Please use @guidelines.mdc for best practices.
 - [x] [Version 1.2.2] - COMPLETE ✅ | See /docs/versions/1.2.2.md
 - [x] [Version 1.2.3] - COMPLETE ✅ | See /docs/versions/1.2.3.md
 - [x] [Version 1.2.4] - COMPLETE ✅ | See /docs/versions/1.2.4.md
-- [x] [Version 1.3.0] - COMPLETE ✅ | See /docs/versions/1.3.0.md (Step 5 integration tests deferred to 1.4.0)
+- [x] [Version 1.3.0] - COMPLETE ✅ | See /docs/versions/1.3.0.md (Step 5 dropped — covered by unit tests in test_config.py)
 
 ---
 

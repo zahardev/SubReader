@@ -1,9 +1,12 @@
 """
 Configuration management for SubReader.
 """
+import logging
 import yaml
 import os
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 
 class Config:
@@ -257,12 +260,9 @@ class Config:
                 # Validate preferences structure
                 if self._validate_user_preferences(preferences):
                     return preferences
-                else:
-                    # Invalid structure, fall back to defaults
-                    pass
-            except (yaml.YAMLError, OSError, IOError):
-                # Corrupted file or I/O error, fall back to defaults
-                pass
+                logger.warning("Invalid preferences structure in %s; using defaults", preferences_file)
+            except (yaml.YAMLError, OSError):
+                logger.warning("Cannot read preferences %s; using defaults", preferences_file, exc_info=True)
         
         # Return default preferences and save them to file
         default_preferences = self._get_default_user_preferences()
@@ -291,10 +291,10 @@ class Config:
             with open(preferences_file, 'w', encoding='utf-8') as f:
                 yaml.dump(preferences, f, default_flow_style=False, sort_keys=False)
                 
-        except (OSError, IOError, PermissionError):
-            # Handle I/O errors gracefully - don't raise exception
-            # In a real application, you might want to log this
-            pass
+            logger.debug("Saved preferences to %s", preferences_file)
+        except OSError:
+            # Don't raise: the app keeps working without saved preferences
+            logger.exception("Cannot save preferences to %s", preferences_file)
     
     def _get_default_user_preferences(self):
         """

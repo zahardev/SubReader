@@ -81,7 +81,7 @@ project:
   base_branch: main             # used by /prepare-release, /draft-pr, /make-pr, /review branch
 
 task_naming:
-  pattern: ask                # ask | literal template (tokens: {version}, {issue_id}, {date}, {task_name})
+  pattern: "{version}-{task_name}"  # ask | literal template (tokens: {version}, {issue_id}, {date}, {task_name})
     # ask: prompt with a 5-option menu (4 preset templates + custom) at each task creation.
     #   Save-as-default writes the chosen template back here verbatim.
     # Preset templates the menu offers:
